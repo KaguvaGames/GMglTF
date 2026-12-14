@@ -1,0 +1,215 @@
+[log] Windows Detected(0)
+[log] Chrome detected
+[log] Windows Detected(0)
+[log] Chrome detected
+[log] Browser CAN play MP3
+[log] Browser CAN play OGG
+[log] Loading: html5game/tph_GMglTF.js
+[log] Loading: html5game/GMglTF_texture_0.png
+[log] Loading: html5game/GMglTF_texture_1.png
+[log] Loading: html5game/particles/IDR_GIF2.png
+[log] Loading: html5game/particles/IDR_GIF3.png
+[log] Loading: html5game/particles/IDR_GIF4.png
+[log] Loading: html5game/particles/IDR_GIF5.png
+[log] Loading: html5game/particles/IDR_GIF6.png
+[log] Loading: html5game/particles/IDR_GIF7.png
+[log] Loading: html5game/particles/IDR_GIF8.png
+[log] Loading: html5game/particles/IDR_GIF9.png
+[log] Loading: html5game/particles/IDR_GIF10.png
+[log] Loading: html5game/particles/IDR_GIF11.png
+[log] Loading: html5game/particles/IDR_GIF12.png
+[log] Loading: html5game/particles/IDR_GIF13.png
+[log] Loading: html5game/particles/IDR_GIF14.png
+[log] Loading: html5game/particles/IDR_GIF15.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/GMglTF_texture_0.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF3.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF2.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/GMglTF_texture_1.png
+[log] ExtensionLoaded: 
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF4.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF9.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF5.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF6.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF7.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF8.png
+[log] Audio Engine => Suspended
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF13.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF12.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF15.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF10.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF11.png
+[log] ImageLoaded: http://127.0.0.1:29743/html5game/particles/IDR_GIF14.png
+[log] Entering main loop...
+[log] GMglTF demo: GMglTF 1.0.0 (cgltf 1.15, ufbx 0.21.3)
+[log] GMGLTF GMglTF autotest GMglTF 1.0.0 (cgltf 1.15, ufbx 0.21.3) on os_type 0
+[log] GMGLTF PASS version
+[log] GMGLTF PASS shader sh_gl_static compiled
+[log] GMGLTF PASS shader sh_gl_skinned compiled
+[log] GMGLTF PASS vertex stride basic
+[log] GMGLTF PASS vertex stride skinned
+[log] GMGLTF PASS vertex stride all
+[log] GMGLTF PASS fox.glb loads
+[log] GMGLTF PASS fox format
+[log] GMGLTF PASS fox meshes
+[log] GMGLTF PASS fox nodes
+[log] GMGLTF PASS fox materials
+[log] GMGLTF PASS fox textures
+[log] GMGLTF PASS fox images
+[log] GMGLTF PASS fox skins
+[log] GMGLTF PASS fox animations
+[log] GMGLTF PASS fox vertices
+[log] GMGLTF PASS fox anim 0 name
+[log] GMGLTF PASS fox find Run
+[log] GMGLTF PASS fox Survey duration
+[log] GMGLTF PASS fox Walk duration
+[log] GMGLTF PASS fox Run duration
+[log] GMGLTF PASS fox bounds min
+[log] GMGLTF PASS fox bounds max
+[log] GMGLTF PASS fox image mime
+[log] GMGLTF PASS fox image size
+[log] GMGLTF PASS fox node find
+[log] GMGLTF PASS fox info json parses
+[log] GMGLTF PASS fox info nodes
+[log] GMGLTF PASS fox info animations
+[log] GMGLTF PASS fox info skin joints
+[log] GMGLTF PASS fox info base texture
+[log] GMGLTF PASS fox info primitive has skin
+[log] GMGLTF PASS fox info bounds
+[log] GMGLTF PASS fox write basic
+[log] GMGLTF PASS fox write all
+[log] GMGLTF PASS fox positions inside bounds
+[log] GMGLTF PASS fox weights sum to 1, joints in range
+[log] GMGLTF PASS write into a small buffer fails
+[log] GMGLTF PASS fox image write
+[log] GMGLTF PASS fox image is a png
+[log] GMGLTF PASS fox image sprite
+[log] GMGLTF PASS fox pose create
+[log] GMGLTF PASS pose Survey t=0 sum
+[log] GMGLTF PASS pose Run t=mid sum
+[log] GMGLTF PASS pose Walk t=mid sum
+[log] GMGLTF PASS pose loop wraps
+[log] GMGLTF PASS pose blend 0 = first clip
+[log] GMGLTF PASS pose blend 1 = second clip
+[log] GMGLTF PASS pose blend 0.5 is between
+[log] GMGLTF PASS pose write Mat3x4
+[log] GMGLTF PASS pose Mat3x4 rows match Mat4
+[log] GMGLTF PASS pose node world moves
+[log] GMGLTF PASS pose write nodes
+[log] GMGLTF PASS pose model
+[log] GMGLTF PASS fox axes 2 loads
+[log] GMGLTF PASS fox axes 2 min
+[log] GMGLTF PASS fox axes 2 max
+[log] GMGLTF PASS fox axes 1 loads
+[log] GMGLTF PASS fox axes 1 min
+[log] GMGLTF PASS fox axes 1 max
+[log] GMGLTF PASS fox axes 3 loads
+[log] GMGLTF PASS fox axes 3 min
+[log] GMGLTF PASS fox axes 3 max
+[log] GMGLTF PASS buffer_load fox.glb
+[log] GMGLTF PASS load from buffer
+[log] GMGLTF PASS orient.glb loads
+[log] GMGLTF PASS orient vertices
+[log] GMGLTF PASS orient z-up bounds min
+[log] GMGLTF PASS orient z-up bounds max
+[log] GMGLTF PASS orient z-up normal
+[log] GMGLTF PASS faces point outward: models/orient.glb
+[log] GMGLTF PASS faces point outward: models/box_animated.glb
+[log] GMGLTF PASS faces point outward: models/lantern.glb
+[log] GMGLTF PASS faces point outward: models/obj/crate.obj
+[log] GMGLTF PASS faces point outward: models/fbx/cube_anim.fbx
+[log] GMGLTF PASS drawable model loads
+[log] GMGLTF PASS drawable has items
+[log] GMGLTF PASS drawable vertex buffer vertices
+[log] GMGLTF drawable node 1 matrix [ 1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1 ]
+[log] GMGLTF PASS drawable node matrix [15]
+[log] GMGLTF drawable material 0 {"name":"Wood","base_color":[1,1,1,1],"metallic":0,"roughness":0.5527864,"emissive":[0,0,0],"emissive_strength":1,"alpha_mode":"OPAQUE","alpha_cutoff":0.5,"double_sided":false,"unlit":false,"base_color_texture":{"texture":0,"image":0,"texcoord":0,"scale":1,"has_transform":false,"offset":[0,0],"rotation":0,"uv_scale":[1,1]},"metallic_roughness_texture":null,"normal_texture":null,"occlusion_texture":null,"emissive_texture":null}
+[log] GMGLTF drawable vertex 0 [ -0.50,-0.50,-0.50,0,-1,0,4294967295.00,0,1 ]
+[log] GMGLTF drawable bounds {"bmin":[-0.5,-0.5,-0.5],"bmax":[0.5,0.5,0.5]}
+[log] GMGLTF PASS fox.gltf (external files) loads
+[log] GMGLTF PASS fox.gltf format
+[log] GMGLTF PASS fox.gltf vertices
+[log] GMGLTF PASS fox.gltf image size
+[log] GMGLTF PASS MixedCase/Fox.gltf loads
+[log] GMGLTF PASS MixedCase vertices
+[log] GMGLTF PASS MixedCase image size
+[log] GMGLTF PASS memory files added
+[log] GMGLTF PASS load from memory files
+[log] GMGLTF PASS memory files cleared
+[log] GMGLTF PASS cesium_man loads
+[log] GMGLTF PASS cesium_man vertices
+[log] GMGLTF PASS cesium_man image
+[log] GMGLTF PASS cesium_man duration
+[log] GMGLTF PASS cesium_man CPU-skinned rest min = bounds
+[log] GMGLTF PASS cesium_man CPU-skinned rest max = bounds
+[log] GMGLTF PASS destroying a model destroys its poses
+[log] GMGLTF PASS box_animated loads
+[log] GMGLTF PASS box_animated meshes
+[log] GMGLTF PASS box_animated vertices
+[log] GMGLTF PASS box_animated duration
+[log] GMGLTF PASS rigged_figure loads
+[log] GMGLTF PASS rigged_figure vertices
+[log] GMGLTF PASS rigged_figure duration
+[log] GMGLTF PASS animated_morph_cube loads
+[log] GMGLTF PASS morph cube vertices
+[log] GMGLTF PASS morph cube targets
+[log] GMGLTF PASS morph cube duration
+[log] GMGLTF PASS morph weight set / get
+[log] GMGLTF PASS morph target moves vertices
+[log] GMGLTF PASS morph animation sets weights
+[log] GMGLTF PASS max7_skin.fbx loads
+[log] GMGLTF PASS fbx format
+[log] GMGLTF PASS fbx vertices
+[log] GMGLTF PASS fbx skins
+[log] GMGLTF PASS fbx take found
+[log] GMGLTF PASS fbx take duration
+[log] GMGLTF PASS fbx animation moves joints
+[log] GMGLTF PASS crate.obj loads
+[log] GMGLTF PASS obj format
+[log] GMGLTF PASS obj vertices
+[log] GMGLTF PASS obj materials
+[log] GMGLTF PASS obj image size
+[log] GMGLTF PASS missing file
+[log] GMGLTF PASS missing file message
+[log] GMGLTF PASS missing file code
+[log] GMGLTF PASS junk bytes
+[log] GMGLTF PASS bad model handle: count 0
+[log] GMGLTF PASS bad model handle: error code
+[log] GMGLTF PASS bad model is not valid
+[log] GMGLTF PASS mesh out of range: count 0
+[log] GMGLTF PASS mesh out of range: error code
+[log] GMGLTF PASS animation out of range
+[log] GMGLTF PASS destroy lowers the model count
+[log] GMGLTF PASS destroy twice
+[log] GMGLTF PASS async request id
+[log] Application Surface created: w=1280, h=720
+[log] GMGLTF PASS async callback request id
+[log] GMGLTF PASS async load
+[log] GMGLTF PASS async model vertices
+[log] GMGLTF PASS async error
+[log] GMGLTF async missing requested
+[log] GMGLTF async missing callback: -3
+[log] GMGLTF PASS async missing file fails
+[log] GMGLTF checks: 140 passed, 0 failed
+[log] GMGLTF hold tests
+[log] GMGLTF hold viewer_orient_glb
+[log] GMGLTF hold viewer_fox_glb
+[log] GMGLTF hold viewer_cesium_man_glb
+[log] GMGLTF hold viewer_rigged_figure_glb
+[log] GMGLTF hold viewer_lantern_glb
+[log] GMGLTF hold viewer_water_bottle_glb
+[log] GMGLTF hold viewer_avocado_glb
+[log] GMGLTF hold viewer_boom_box_glb
+[log] GMGLTF hold viewer_box_animated_glb
+[log] GMGLTF hold viewer_animated_morph_cube_glb
+[log] GMGLTF hold viewer_fox_gltf
+[log] GMGLTF hold viewer_crate_obj
+[log] GMGLTF hold viewer_max7_skin_fbx
+[log] GMGLTF hold viewer_cube_anim_fbx
+[log] GMGLTF hold character_fox_walk
+[log] GMGLTF hold character_fox_walk_to_run
+[log] GMGLTF hold character_1
+[log] GMGLTF hold character_2
+[log] GMGLTF hold character_3
+[log] GMGLTF hold scene
+[log] GMGLTF done RESULT=PASS
+[log] ###game_end###0

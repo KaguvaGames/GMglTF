@@ -1,0 +1,7 @@
+// HTML5: the WebAssembly module starts a few frames after the game
+if (!started && gltf_web_is_ready())
+{
+    started = true;
+    if (global.gl_autotest) gl_autotest_next();
+}
+if (!global.gl_autotest && keyboard_check_pressed(vk_escape) && room != rm_gl_menu) room_goto(rm_gl_menu);

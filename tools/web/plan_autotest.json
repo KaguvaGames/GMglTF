@@ -1,0 +1,4 @@
+{
+  "timeout": 1500000,
+  "steps": [ {"holds": "done RESULT=", "timeout": 1450000}, {"shot": "end"} ]
+}

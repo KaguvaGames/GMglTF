@@ -1,0 +1,40 @@
+Sample models used by the GMglTF demo
+=====================================
+
+From the Khronos glTF Sample Assets (https://github.com/KhronosGroup/glTF-Sample-Assets). File names were made
+lower-case; lantern, water_bottle, avocado and boom_box had their textures scaled down to 512 px (tools/shrink_glb.py);
+fox_gltf/fox.gltf refers to the renamed fox.bin / texture.png. Nothing else was changed.
+
+fox.glb, MixedCase/Fox.gltf, fox_gltf/ (Fox)
+  (c) 2014 PixelMannen, model: CC0 1.0
+  (c) 2014 tomkranis, rigging and animation: CC BY 4.0
+  (c) 2017 @AsoboStudio and @scurest, conversion to glTF: CC BY 4.0
+
+cesium_man.glb (Cesium Man)
+  (c) 2017 Cesium: CC BY 4.0. The texture shows the Cesium logo, a trademark of Cesium (not covered by the licence).
+
+rigged_figure.glb (Rigged Figure)
+  (c) 2017 Cesium: CC BY 4.0
+
+box_animated.glb (Box Animated)
+  (c) 2017 Cesium: CC BY 4.0
+
+animated_morph_cube.glb (Animated Morph Cube)
+  Microsoft: CC0 1.0
+
+lantern.glb (Lantern)
+  (c) 2017 Microsoft (sbtron), (c) 2018 Frank Galligan: CC0 1.0
+
+water_bottle.glb (Water Bottle), avocado.glb (Avocado), boom_box.glb (Boom Box)
+  Microsoft: CC0 1.0
+
+Licences: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/legalcode
+          CC BY 4.0 https://creativecommons.org/licenses/by/4.0/legalcode
+
+From the ufbx test data (https://github.com/ufbx/ufbx/tree/master/data, ufbx's licence: MIT or public domain):
+  fbx/max7_skin.fbx           (max7_skin_5000_binary.fbx: a skinned, animated mesh exported from 3ds Max 7)
+  fbx/cube_anim.fbx           (max2009_cube_anim_6100_binary.fbx: an animated cube from 3ds Max 2009)
+
+Made for GMglTF (CC0 1.0):
+  obj/crate.obj, obj/crate.mtl, obj/crate.png
+  orient.glb (tools/make_orient.py: a one-sided labelled quad for checking the axis conversion and culling)

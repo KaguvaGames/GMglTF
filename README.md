@@ -1,0 +1,301 @@
+# GMglTF
+
+3D models for GameMaker:
+- **glTF 2.0** (`.gltf` + `.bin` + images, `.glb`) through [cgltf](https://github.com/jkuhlmann/cgltf) 1.15.
+- **FBX** (binary and ASCII) and **OBJ** (+ `.mtl`) through [ufbx](https://github.com/ufbx/ufbx) 0.21.3.
+
+Both libraries fill the same model, so every format has the same API. Function names keep the `gltf_` prefix.
+
+What you get from a file:
+- Vertex data ready for `vertex_create_buffer_from_buffer`: plain triangle lists with no index buffer, in a
+  [documented format](#vertex-format) whose attributes you choose.
+- Materials: PBR factors, texture slots, alpha mode, unlit, emissive strength and texture transforms. Images come as the
+  original png / jpeg bytes, to make sprites from.
+- The node hierarchy: names, parents and children, rest-pose TRS and world matrices, cameras and lights.
+- Skins (joints and inverse bind matrices) and animations. Clips are sampled on the native side into a **pose**, which
+  can cross-fade two clips. The joint matrices go into a buffer for a GPU skinning shader.
+- Morph targets: weights are animated and set per node, and applied when vertices are written.
+- An axis conversion done once at load, so models arrive in GameMaker's usual Z-up 3D setup.
+
+## Status (2026-12-12)
+
+| Platform | Built | Autotest (140 checks + 21 screenshots of the demo pages) |
+|---|---|---|
+| Windows x64 | yes (VS 2022 Build Tools) | **passes**, 140 / 0 |
+| macOS universal (arm64 + x86_64) | yes (Apple clang) | **passes**, 140 / 0 |
+| Linux x64 | yes (clang, built on Ubuntu 22.04) | **passes**, 140 / 0 (Ubuntu 24.04 virtual machine) |
+| Android arm64-v8a, armeabi-v7a, x86_64 | yes (NDK r27, 16 KB page aligned) | **passes**, 140 / 0 (arm64, Android 15 emulator). No real phone; the other two ABIs were not run |
+| HTML5 | yes ([WebAssembly](#html5), 200 KB gzipped) | **passes**, 140 / 0 (headless Edge, software WebGL). No Firefox, Safari or phone browser yet |
+| iOS xcframework (arm64; simulator arm64 + x86_64) | yes | not run: needs a device or simulator build |
+
+## Quick start
+
+```gml
+// Create: load, then build one vertex buffer per primitive
+global.fmt = gltf_vertex_format_create(GltfVertex.Basic);         // position, normal, colour, uv
+model = gltf_load_included("models/fox.glb", GltfAxes.ZUpLeftHanded, GltfLoad.Default);
+if (model < 0) show_debug_message("glTF: " + gltf_last_error());
+info = gltf_model_info(model);                                      // a struct: nodes, meshes, materials...
+vbs = [];
+for (var _n = 0; _n < array_length(info.nodes); _n++)
+{
+    var _mesh = info.nodes[_n].mesh;
+    if (_mesh < 0) continue;
+    for (var _p = 0; _p < gltf_primitive_count(model, _mesh); _p++)
+    {
+        var _vb = gltf_vertex_buffer_create(model, _mesh, _p, GltfVertex.Basic, global.fmt, 0, _n, true);  // baked at the node
+        if (_vb != -1) array_push(vbs, _vb);
+    }
+}
+tex = sprite_get_texture(gltf_image_sprite(model, 0), 0);
+
+// Draw (3D camera: matrix_build_lookat(..., 0, 0, 1), cull_counterclockwise)
+for (var _i = 0; _i < array_length(vbs); _i++) vertex_submit(vbs[_i], pr_trianglelist, tex);
+
+// Clean Up
+array_foreach(vbs, vertex_delete_buffer);
+gltf_destroy(model);
+```
+
+Animated (GPU skinning; the demo's `scr_gl_render` and `sh_gl_skinned` are a complete example):
+
+```gml
+// Create
+pose = gltf_pose_create(model);
+joints = buffer_create(64 * 48, buffer_fixed, 4);
+u_joints = shader_get_uniform(sh_gl_skinned, "u_joints");
+
+// Step: play "Run", cross-fading from "Walk" over 0.3 s
+gltf_pose_blend(pose, walk, t_walk, run, t_run, fade, true);
+
+// Draw
+var _bytes = gltf_pose_write_skin(pose, 0, GltfMatrixLayout.Mat3x4, joints, 0);
+shader_set(sh_gl_skinned);
+shader_set_uniform_f_buffer(u_joints, joints, 0, _bytes div 4);
+matrix_set(matrix_world, placement);
+vertex_submit(skinned_vb, pr_trianglelist, tex);
+shader_reset();
+```
+
+## Concepts
+
+**Handles and errors.** A model or a pose is a number `> 0`. Failures are negative `GltfError` values:
+- `InvalidHandle`, `InvalidArgument`, `FileNotFound`, `InvalidFile`, `UnsupportedFormat` (glTF 1.0, Draco, meshopt)
+- `MissingData`, `OutOfRange`, `BufferTooSmall`, `OutOfMemory`, `TooManyOpen`, `NotReady`, `Busy`, `Internal`
+
+Counts return 0, names `""`, indices -1 and matrix elements 0 when something is wrong. Every call sets
+`gltf_last_error_code()` and `gltf_last_error()`, which say why. `gltf_destroy_all()` runs by itself at game end.
+
+**Axes** (`GltfAxes`, chosen at load). glTF is right-handed, +Y up, and models face +Z. ufbx brings FBX and OBJ to the
+same convention, in meters.
+
+| Value | Result | Use it for |
+|---|---|---|
+| `Gltf` | as in the file | your own math in glTF space |
+| `YUpLeftHanded` | Z mirrored: +Y up, models face -Z | Y-up left-handed engines |
+| `ZUpLeftHanded` | Y and Z swapped: +Z up, models face +Y | **GameMaker's usual 3D**: `matrix_build_lookat(..., 0, 0, 1)` and a perspective projection |
+| `ZUpRightHanded` | +Z up, models face -Y | Blender's convention |
+
+The conversion also changes rotations, inverse bind matrices, animation keys, cameras, lights and bounds. When it
+mirrors (both left-handed values), the triangle winding is swapped so that front faces stay front faces. With
+`ZUpLeftHanded`, front faces are clockwise on screen: cull with `gpu_set_cullmode(cull_counterclockwise)`, as for
+GameMaker's own 3D. `datafiles/models/orient.glb` is a one-sided quad that says which way you are looking at it.
+The demo shows it reading left to right from the front, on Direct3D and OpenGL.
+
+**Matrices** are 16 numbers, column-major, with the translation in elements 12-14: GameMaker's matrix arrays. They work
+with `matrix_set` and `matrix_multiply` as they are.
+
+## Vertex format
+
+`gltf_primitive_write` writes the attributes you ask for, in this order. Combine `GltfVertex` flags with `|`.
+`gltf_vertex_format_create(flags)` builds the matching GameMaker vertex format.
+
+| Flag | Bytes | Data | Vertex format call | Shader attribute |
+|---|---|---|---|---|
+| `Position` (1) | 12 | 3 × f32 | `vertex_format_add_position_3d` | `in_Position` |
+| `Normal` (2) | 12 | 3 × f32 (flat normals when the file has none) | `vertex_format_add_normal` | `in_Normal` |
+| `Colour` (4) | 4 | RGBA u8 (white when the file has none) | `vertex_format_add_colour` | `in_Colour` |
+| `Texcoord` (8) | 8 | 2 × f32 (glTF's v: 0 = top, like GameMaker) | `vertex_format_add_texcoord` | `in_TextureCoord` |
+| `Tangent` (16) | 16 | 4 × f32, w = bitangent sign | `vertex_format_add_custom(vertex_type_float4, vertex_usage_texcoord)` | next `in_TextureCoordN` |
+| `Texcoord2` (32) | 8 | 2 × f32: the second uv set (the first when there is only one) | `vertex_format_add_texcoord` | next `in_TextureCoordN` |
+| `Joints` (64) | 4 | 4 × u8 joint indices | `vertex_format_add_custom(vertex_type_colour, vertex_usage_colour)` | `in_Colour1`: `floor(v * 255.0 + 0.5)` |
+| `Weights` (128) | 16 | 4 × f32, sum 1 | `vertex_format_add_custom(vertex_type_float4, vertex_usage_texcoord)` | next `in_TextureCoordN` |
+
+Shortcuts:
+- `Basic` = 15: GameMaker's built-in 3D attributes, 36 bytes.
+- `Skinned` = 207: Basic, Joints and Weights, 56 bytes. In the shader the weights are `in_TextureCoord1`.
+- `All` = 255: 80 bytes.
+
+Notes:
+- Joint indices above 255 are dropped, with a warning.
+- Weights are normalized.
+- Strips and fans are expanded to triangle lists.
+- `gltf_primitive_write(.., pose, node, bake)`:
+  - `pose` and `node` apply that node's morph weights.
+  - `bake` transforms positions, normals and tangents by the node's world matrix (rest pose, or the pose's).
+
+The `GMglTF_Tools` write functions grow the buffer's used size to the end of what they wrote. An extension writing into
+a buffer doesn't move the used size by itself, and `vertex_create_buffer_from_buffer` reads only up to it.
+
+## API
+
+The functions in **bold** come from the `GMglTF_Tools` script: they take buffers, structs or callbacks, and they also
+work on HTML5. Everything else is in `GMglTF_API`.
+
+| Area | Functions |
+|---|---|
+| Errors | `gltf_get_version`, `gltf_last_error_code`, `gltf_last_error` |
+| Loading | `gltf_load(path, axes, flags)`, **`gltf_load_included(name, [axes], [flags])`**, **`gltf_load_buffer(buffer, name, [axes], [flags], [offset], [size])`**, **`gltf_load_async(path, axes, flags, callback)`**, `gltf_destroy`, `gltf_destroy_all`, `gltf_is_valid`, `gltf_model_count` |
+| Memory files | **`gltf_file_add(name, buffer, [offset], [size])`**, `gltf_file_remove`, `gltf_file_clear`, `gltf_file_count` |
+| Model | **`gltf_model_info(model)`** (struct) / `gltf_model_info_json`, `gltf_get_format`, `gltf_get_bounds(model, 0-5)`, `gltf_scene_count`, `gltf_scene_default`, `gltf_warning_count`, `gltf_warning` |
+| Meshes | `gltf_mesh_count`, `gltf_mesh_name`, `gltf_primitive_count`, `gltf_primitive_vertex_count`, `gltf_primitive_material`, `gltf_primitive_has`, `gltf_primitive_target_count`, `gltf_vertex_count`, `gltf_vertex_stride` |
+| Vertices | **`gltf_vertex_format_create(flags)`**, **`gltf_primitive_write(model, mesh, prim, flags, buffer, [offset], [pose], [node], [bake])`**, **`gltf_vertex_buffer_create(model, mesh, prim, flags, format, [pose], [node], [bake], [freeze])`** |
+| Nodes | `gltf_node_count`, `gltf_node_name`, `gltf_node_find`, `gltf_node_parent`, `gltf_node_child_count`, `gltf_node_child`, `gltf_node_mesh`, `gltf_node_skin`, `gltf_node_camera`, `gltf_node_light`, `gltf_node_world(model, node, 0-15)` |
+| Materials, images | `gltf_material_count`, `gltf_material_name`, `gltf_texture_count`, `gltf_texture_image`, `gltf_image_count`, `gltf_image_mime`, `gltf_image_path`, `gltf_image_size`, `gltf_image_save`, **`gltf_image_write`**, **`gltf_image_sprite(model, image)`** |
+| Skins, clips | `gltf_skin_count`, `gltf_skin_joint_count`, `gltf_skin_joint`, `gltf_animation_count`, `gltf_animation_name`, `gltf_animation_duration`, `gltf_animation_find`, `gltf_camera_count`, `gltf_light_count` |
+| Poses | `gltf_pose_create`, `gltf_pose_destroy`, `gltf_pose_reset`, `gltf_pose_apply(pose, anim, time, weight, loop)`, `gltf_pose_blend(pose, a, time_a, b, time_b, blend, loop)`, `gltf_pose_set_translation / _rotation / _scale / _weight`, `gltf_pose_get_weight`, `gltf_pose_node_world`, `gltf_pose_model`, **`gltf_pose_node_matrix(pose, node)`**, **`gltf_pose_write_skin(pose, skin, layout, buffer, [offset])`**, **`gltf_pose_write_nodes(pose, buffer, [offset])`** |
+
+`docs/extgen_docs.js` has every function with its parameters (generated from `spec.gmidl`).
+
+### Loading
+
+- `gltf_load(path, ...)` reads the file and everything it refers to:
+  - `.gltf`: the `.bin` files and external images, or data URIs.
+  - `.obj`: the `.mtl` and its textures.
+  - `.fbx`: textures next to the file.
+- **Memory files** come first. `gltf_file_add("Fox.bin", buffer)` makes a file that any load finds by full name or by
+  file name. This is how files from the network, an archive or the APK are loaded.
+- **Included files:** `gltf_load_included("models/fox.glb", ...)` works everywhere except HTML5.
+  - Desktop and iOS read `working_directory`.
+  - Android reads from the APK with `buffer_load`. For a `.gltf`, it first adds the `.bin` and image files the JSON
+    lists as memory files.
+- **Async:** `gltf_load_async(path, axes, flags, callback)`.
+  - Desktop and mobile import on one worker thread, requests in order.
+  - `callback(result)` runs exactly once on a later frame, also on failure, with a `GltfLoadResult`:
+    `request`, `model`, `error`, `message`, `path`.
+  - It arrives through extgen's function callback, not a poll function.
+- Unsupported features give an error or a warning (`gltf_warning`), never a crash:
+  - Draco and meshopt compression: `UnsupportedFormat`.
+  - KTX2 / WebP images: loaded and reported by mime; `sprite_add` can't read them.
+  - FBX blend shapes: not imported yet (warning).
+  - More than 4 joint weights per vertex: the 4 largest are kept.
+
+### Animation
+
+1. `gltf_pose_create(model)` starts in the rest pose.
+2. Each frame, write the pose in one of three ways:
+   - `gltf_pose_apply(pose, anim, time, weight, loop)` layers clips (weight 1 replaces, less blends; rotations slerp).
+   - `gltf_pose_blend(...)` is a ready-made two-clip cross-fade.
+   - The `gltf_pose_set_*` functions override single nodes, for procedural turns and look-at.
+3. Read the pose back:
+   - `gltf_pose_write_skin(pose, skin, layout, buffer)` writes each joint's `world(joint) × inverse bind matrix`, in
+     the model's space. Draw skinned meshes with the model's placement only (glTF ignores the skinned node's own
+     transform). `Mat3x4` (12 floats per joint) fits 64 joints in 192 `vec4` uniforms; `Mat4` writes 16.
+   - `gltf_pose_node_matrix(pose, node)` attaches props to bones, like the box on the fox's head in the demo.
+   - Morph weights are applied by `gltf_primitive_write(.., pose, node)`: rewrite the morphing primitives' vertex
+     buffers when their weights change.
+- Sampling: LINEAR, STEP and CUBICSPLINE. Time wraps when looping, otherwise it clamps.
+- FBX animation is baked by ufbx at 30 keys per second.
+
+## Demo
+
+`source/GMglTF_gml/GMglTF.yyp` is the demo project:
+- **Model viewer**:
+  - 14 sample files: glTF, GLB, `.gltf` with external files, OBJ, FBX.
+  - Orbit camera (drag / wheel / arrows); N / P switch models.
+  - Animations play (A switches clips); T turns textures on and off.
+- **Animated character**:
+  - GPU skinning (`sh_gl_skinned`).
+  - Clips on keys 1-9 with 0.3 s cross-fades; Z / X change the speed.
+  - A box attached to the head joint.
+  - Four rigs: Fox, CesiumMan, RiggedFigure, an FBX.
+- **Scene**: 12 models sized with `gl_fit` and animated together.
+- **Self-test**: the autotest checks:
+  - counts, names, durations and bounds (all four axis modes)
+  - vertex layouts and their bytes
+  - joint-matrix sums at fixed times, checked against the native core test
+  - loop wrap, blending, and Mat3x4 against Mat4
+  - CPU-skinned rest bounds
+  - morph targets
+  - FBX, OBJ, memory files and async loading
+  - errors
+
+The demo's renderer (`scr_gl_render`: `GltfDrawable`, `GlOrbitCamera`) is plain GML on top of the extension, made to be
+copied:
+- one vertex buffer per node × primitive
+- static meshes drawn at their pose node matrix; skinned meshes with joint uniforms
+- morph primitives rewritten when their weights change
+- base colour and emissive textures, alpha mask / blend, unlit, double-sided
+
+Its shaders are simple lit shaders (sun + sky / ground ambient + emissive), not full PBR.
+
+**Autotest:** set `GMGLTF_AUTOTEST=1` (or pass `-autotest`).
+- The demo runs the self-test, then takes a screenshot of every viewer model, the character page and the scene.
+- On Android the switch is an included file that `tools/windows/gl_apk.ps1 -Autotest` adds; in a browser it is
+  `index.html?autotest=1`.
+- It writes `gmgltf_autotest_log.txt`, ending in `done RESULT=PASS` (or `FAIL`), and the `gmgltf_autotest_*.png`
+  screenshots to the save area.
+- Scripts:
+  - `tools/windows/gl_task.ps1`: run on the Windows test PC (Igor build plus a run in the desktop session).
+  - `tools/mac/gl_run_mac.sh`: run on the Mac.
+  - `tools/windows/gl_apk.ps1 -Autotest`, then `tools/mac/gl_run_emu.sh <apk>`: run on the Android emulator.
+  - `tools/web/run_web.sh` (everything on one PC) or `tools/web/serve_run.sh` (Edge on another PC): run in a browser.
+  - `tools/contact.py <folder>`: the screenshots on contact sheets.
+
+## Building
+
+The native code is `extensions/GMglTF/source`:
+- Generated by extgen:
+  - from `spec.gmidl`: `code_gen/`, `CMakeLists.txt`, `CMakePresets.json`, `cmake/`
+  - the wrappers in `scripts/GMglTF_API`
+- Ours:
+  - `src/core/`: the model, importers, poses and operations, the same code for native and WebAssembly
+  - `src/native/GMglTF_native.cpp`: extgen's entry points and the async worker
+  - `third_party/`: cgltf and ufbx, unchanged
+  - `tests/core_test.cpp`: a command-line test of the core
+
+| Target | Command (in `extensions/GMglTF/source`) | Output |
+|---|---|---|
+| Windows | `cmake --preset win-x64-release` then `cmake --build --preset win-x64-release` (or `tools/windows/gl_build.ps1`) | `GMglTF.dll` |
+| macOS | `cmake --preset macos-release` then `cmake --build --preset macos-release` | `libGMglTF.dylib` (universal) |
+| iOS | `cmake --preset ios-xcframework-native-release` then `cmake --build out/build/ios-xcframework-native-release --target package_ios_xcframework` | `iOSSourceFromMac/GMglTF.zip` |
+| Android | `tools/windows/gl_android.ps1 -Root <repo> -Ndk <NDK r27+>` | `AndroidSource/libs/<abi>/libGMglTF.so` |
+| Linux | `cmake --preset linux-clang-x64-release` then `cmake --build --preset linux-clang-x64-release` (Ubuntu 22.04, clang; or `tools/linux/gl_build.sh`) | `libGMglTF.so` |
+| HTML5 | `tools/web/build_wasm.sh` (emscripten 4.0.15) | `GMglTF.js` |
+| Core test | `cmake -S tests -B out/tests -G Ninja && cmake --build out/tests && out/tests/core_test <files>` | counts, bounds, pose sums |
+
+After changing `spec.gmidl`:
+1. Run extgen.
+2. Run `perl tools/patch_extcore_web.pl source/GMglTF_gml/scripts/ExtensionCore_api/ExtensionCore_api.gml` (callbacks in
+   a browser need it).
+3. Run `python tools/gen_project.py`, which puts `GMglTF.js` back into `GMglTF.yy`.
+4. Run `tools/web/build_wasm.sh`. It is also needed after any C++ change, or HTML5 keeps the old code.
+
+`tools/gen_project.py` writes the demo's `.yy` files. Never use `gm-cli resourcetool` on this project.
+
+## HTML5
+
+The same C++ as everywhere else, extgen's entry points included, compiled to WebAssembly inside one `GMglTF.js`. The API
+is the same, with these differences:
+- **Prefer `gltf_load_async`.** It downloads the model, then the files it refers to, without stopping the game. A
+  relative path is an included file first, then a file next to the page; a full URL works if its server allows it (CORS).
+- `gltf_load_included` works, but the page waits while the file downloads.
+- `gltf_load` only finds memory files (`gltf_file_add`), and `gltf_image_save` fails: a browser has no disk.
+- `gltf_image_sprite` returns a sprite at once, but the browser decodes the picture a few frames later.
+- `gltf_web_is_ready()` is true from the start in most browsers. If it is false, loads answer `NotReady`.
+- Keep the `GMglTF_web` script: it works around two HTML5 bugs in extgen's generated callback code.
+
+## Files that refer to other files
+
+A `.gltf` may use a `.bin` and images, an `.obj` an `.mtl` and textures.
+- Windows ignores capitals in file names, and GameMaker for Linux ships included files in lower case. On macOS, Linux,
+  Android and iOS a name that isn't found is looked up again ignoring capitals.
+- On Android, GameMaker reads included files out of the APK first. `gltf_load_included` and `gltf_load_async` do this for
+  the model and the files it names; for an `.fbx` with external textures, add those with `gltf_file_add`.
+
+## Licences
+
+- GMglTF: free to use, also in games you sell. Your game's credits must say "Uses GMglTF by Kaguva Games". See [LICENSE](LICENSE).
+- Bundled: cgltf (MIT, Johannes Kuhlmann) and ufbx (MIT / public domain, Samuli Raivio). Their licence files are in
+  `third_party/`.
+- Sample models: CC0 or CC BY 4.0, credited in `datafiles/models/CREDITS.txt`.

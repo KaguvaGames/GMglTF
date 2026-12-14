@@ -1,0 +1,84 @@
+// ##### extgen :: Auto-generated file do not edit!! #####
+
+#import <Foundation/Foundation.h>
+
+@interface GMglTFInternal : NSObject
+- (char*)__EXT_NATIVE__gltf_get_version;
+- (double)__EXT_NATIVE__gltf_last_error_code;
+- (char*)__EXT_NATIVE__gltf_last_error;
+- (double)__EXT_NATIVE__gltf_load:(char*)path arg1:(double)axes arg2:(double)flags;
+- (double)__EXT_NATIVE____gltf_load_buffer:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE____gltf_load_async:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__gltf_destroy:(double)model;
+- (double)__EXT_NATIVE__gltf_destroy_all;
+- (double)__EXT_NATIVE__gltf_is_valid:(double)model;
+- (double)__EXT_NATIVE__gltf_model_count;
+- (double)__EXT_NATIVE____gltf_file_add:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__gltf_file_remove:(char*)name;
+- (double)__EXT_NATIVE__gltf_file_clear;
+- (double)__EXT_NATIVE__gltf_file_count;
+- (char*)__EXT_NATIVE__gltf_model_info_json:(double)model;
+- (char*)__EXT_NATIVE__gltf_get_format:(double)model;
+- (double)__EXT_NATIVE__gltf_get_bounds:(double)model arg1:(double)index;
+- (double)__EXT_NATIVE__gltf_scene_count:(double)model;
+- (double)__EXT_NATIVE__gltf_scene_default:(double)model;
+- (double)__EXT_NATIVE__gltf_warning_count:(double)model;
+- (char*)__EXT_NATIVE__gltf_warning:(double)model arg1:(double)index;
+- (double)__EXT_NATIVE__gltf_mesh_count:(double)model;
+- (char*)__EXT_NATIVE__gltf_mesh_name:(double)model arg1:(double)mesh;
+- (double)__EXT_NATIVE__gltf_primitive_count:(double)model arg1:(double)mesh;
+- (double)__EXT_NATIVE__gltf_primitive_vertex_count:(double)model arg1:(double)mesh arg2:(double)prim;
+- (double)__EXT_NATIVE__gltf_primitive_material:(double)model arg1:(double)mesh arg2:(double)prim;
+- (double)__EXT_NATIVE__gltf_primitive_has:(double)model arg1:(double)mesh arg2:(double)prim arg3:(double)attribute;
+- (double)__EXT_NATIVE__gltf_primitive_target_count:(double)model arg1:(double)mesh arg2:(double)prim;
+- (double)__EXT_NATIVE__gltf_vertex_count:(double)model;
+- (double)__EXT_NATIVE__gltf_vertex_stride:(double)flags;
+- (double)__EXT_NATIVE____gltf_primitive_write:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__gltf_node_count:(double)model;
+- (char*)__EXT_NATIVE__gltf_node_name:(double)model arg1:(double)node;
+- (double)__EXT_NATIVE__gltf_node_find:(double)model arg1:(char*)name;
+- (double)__EXT_NATIVE__gltf_node_parent:(double)model arg1:(double)node;
+- (double)__EXT_NATIVE__gltf_node_child_count:(double)model arg1:(double)node;
+- (double)__EXT_NATIVE__gltf_node_child:(double)model arg1:(double)node arg2:(double)index;
+- (double)__EXT_NATIVE__gltf_node_mesh:(double)model arg1:(double)node;
+- (double)__EXT_NATIVE__gltf_node_skin:(double)model arg1:(double)node;
+- (double)__EXT_NATIVE__gltf_node_camera:(double)model arg1:(double)node;
+- (double)__EXT_NATIVE__gltf_node_light:(double)model arg1:(double)node;
+- (double)__EXT_NATIVE__gltf_node_world:(double)model arg1:(double)node arg2:(double)element;
+- (double)__EXT_NATIVE__gltf_material_count:(double)model;
+- (char*)__EXT_NATIVE__gltf_material_name:(double)model arg1:(double)material;
+- (double)__EXT_NATIVE__gltf_texture_count:(double)model;
+- (double)__EXT_NATIVE__gltf_texture_image:(double)model arg1:(double)texture;
+- (double)__EXT_NATIVE__gltf_image_count:(double)model;
+- (char*)__EXT_NATIVE__gltf_image_mime:(double)model arg1:(double)image;
+- (char*)__EXT_NATIVE__gltf_image_path:(double)model arg1:(double)image;
+- (double)__EXT_NATIVE__gltf_image_size:(double)model arg1:(double)image;
+- (double)__EXT_NATIVE__gltf_image_save:(double)model arg1:(double)image arg2:(char*)path;
+- (double)__EXT_NATIVE____gltf_image_write:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__gltf_skin_count:(double)model;
+- (double)__EXT_NATIVE__gltf_skin_joint_count:(double)model arg1:(double)skin;
+- (double)__EXT_NATIVE__gltf_skin_joint:(double)model arg1:(double)skin arg2:(double)index;
+- (double)__EXT_NATIVE__gltf_animation_count:(double)model;
+- (char*)__EXT_NATIVE__gltf_animation_name:(double)model arg1:(double)anim;
+- (double)__EXT_NATIVE__gltf_animation_duration:(double)model arg1:(double)anim;
+- (double)__EXT_NATIVE__gltf_animation_find:(double)model arg1:(char*)name;
+- (double)__EXT_NATIVE__gltf_camera_count:(double)model;
+- (double)__EXT_NATIVE__gltf_light_count:(double)model;
+- (double)__EXT_NATIVE__gltf_pose_create:(double)model;
+- (double)__EXT_NATIVE__gltf_pose_destroy:(double)pose;
+- (double)__EXT_NATIVE__gltf_pose_reset:(double)pose;
+- (double)__EXT_NATIVE__gltf_pose_apply:(double)pose arg1:(double)anim arg2:(double)time arg3:(double)weight arg4:(double)loop;
+- (double)__EXT_NATIVE__gltf_pose_blend:(double)pose arg1:(double)anim_a arg2:(double)time_a arg3:(double)anim_b arg4:(double)time_b arg5:(double)blend arg6:(double)loop;
+- (double)__EXT_NATIVE__gltf_pose_set_translation:(double)pose arg1:(double)node arg2:(double)x arg3:(double)y arg4:(double)z;
+- (double)__EXT_NATIVE__gltf_pose_set_rotation:(double)pose arg1:(double)node arg2:(double)x arg3:(double)y arg4:(double)z arg5:(double)w;
+- (double)__EXT_NATIVE__gltf_pose_set_scale:(double)pose arg1:(double)node arg2:(double)x arg3:(double)y arg4:(double)z;
+- (double)__EXT_NATIVE__gltf_pose_set_weight:(double)pose arg1:(double)node arg2:(double)index arg3:(double)value;
+- (double)__EXT_NATIVE__gltf_pose_get_weight:(double)pose arg1:(double)node arg2:(double)index;
+- (double)__EXT_NATIVE__gltf_pose_node_world:(double)pose arg1:(double)node arg2:(double)element;
+- (double)__EXT_NATIVE__gltf_pose_model:(double)pose;
+- (double)__EXT_NATIVE____gltf_pose_write_skin:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE____gltf_pose_write_nodes:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__GMglTF_invocation_handler:(char*)__ret_buffer arg1:(double)__ret_buffer_length;
+- (double)__EXT_NATIVE__GMglTF_queue_buffer:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+@end
+

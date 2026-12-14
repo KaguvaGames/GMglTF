@@ -1,0 +1,170 @@
+GMglTF autotest GMglTF 1.0.0 (cgltf 1.15, ufbx 0.21.3) on os_type 0
+PASS version
+PASS shader sh_gl_static compiled
+PASS shader sh_gl_skinned compiled
+PASS vertex stride basic
+PASS vertex stride skinned
+PASS vertex stride all
+PASS fox.glb loads
+PASS fox format
+PASS fox meshes
+PASS fox nodes
+PASS fox materials
+PASS fox textures
+PASS fox images
+PASS fox skins
+PASS fox animations
+PASS fox vertices
+PASS fox anim 0 name
+PASS fox find Run
+PASS fox Survey duration
+PASS fox Walk duration
+PASS fox Run duration
+PASS fox bounds min
+PASS fox bounds max
+PASS fox image mime
+PASS fox image size
+PASS fox node find
+PASS fox info json parses
+PASS fox info nodes
+PASS fox info animations
+PASS fox info skin joints
+PASS fox info base texture
+PASS fox info primitive has skin
+PASS fox info bounds
+PASS fox write basic
+PASS fox write all
+PASS fox positions inside bounds
+PASS fox weights sum to 1, joints in range
+PASS write into a small buffer fails
+PASS fox image write
+PASS fox image is a png
+PASS fox image sprite
+PASS fox pose create
+PASS pose Survey t=0 sum
+PASS pose Run t=mid sum
+PASS pose Walk t=mid sum
+PASS pose loop wraps
+PASS pose blend 0 = first clip
+PASS pose blend 1 = second clip
+PASS pose blend 0.5 is between
+PASS pose write Mat3x4
+PASS pose Mat3x4 rows match Mat4
+PASS pose node world moves
+PASS pose write nodes
+PASS pose model
+PASS fox axes 2 loads
+PASS fox axes 2 min
+PASS fox axes 2 max
+PASS fox axes 1 loads
+PASS fox axes 1 min
+PASS fox axes 1 max
+PASS fox axes 3 loads
+PASS fox axes 3 min
+PASS fox axes 3 max
+PASS buffer_load fox.glb
+PASS load from buffer
+PASS orient.glb loads
+PASS orient vertices
+PASS orient z-up bounds min
+PASS orient z-up bounds max
+PASS orient z-up normal
+PASS faces point outward: models/orient.glb
+PASS faces point outward: models/box_animated.glb
+PASS faces point outward: models/lantern.glb
+PASS faces point outward: models/obj/crate.obj
+PASS faces point outward: models/fbx/cube_anim.fbx
+PASS drawable model loads
+PASS drawable has items
+PASS drawable vertex buffer vertices
+drawable node 1 matrix [ 1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1 ]
+PASS drawable node matrix [15]
+drawable material 0 {"occlusion_texture":null,"base_color_texture":{"uv_scale":[1.0,1.0],"texture":0.0,"texcoord":0.0,"has_transform":false,"rotation":0.0,"scale":1.0,"offset":[0.0,0.0],"image":0.0},"name":"Wood","emissive":[0.0,0.0,0.0],"base_color":[1.0,1.0,1.0,1.0],"emissive_strength":1.0,"alpha_mode":"OPAQUE","alpha_cutoff":0.5,"unlit":false,"metallic":0.0,"roughness":0.55278640000000001,"double_sided":false,"emissive_texture":null,"metallic_roughness_texture":null,"normal_texture":null}
+drawable vertex 0 [ -0.50,-0.50,-0.50,0,-1,0,4294967295,0,1 ]
+drawable bounds {"bmax":[0.5,0.5,0.5],"bmin":[-0.5,-0.5,-0.5]}
+PASS fox.gltf (external files) loads
+PASS fox.gltf format
+PASS fox.gltf vertices
+PASS fox.gltf image size
+PASS MixedCase/Fox.gltf loads
+PASS MixedCase vertices
+PASS MixedCase image size
+PASS memory files added
+PASS load from memory files
+PASS memory files cleared
+PASS cesium_man loads
+PASS cesium_man vertices
+PASS cesium_man image
+PASS cesium_man duration
+PASS cesium_man CPU-skinned rest min = bounds
+PASS cesium_man CPU-skinned rest max = bounds
+PASS destroying a model destroys its poses
+PASS box_animated loads
+PASS box_animated meshes
+PASS box_animated vertices
+PASS box_animated duration
+PASS rigged_figure loads
+PASS rigged_figure vertices
+PASS rigged_figure duration
+PASS animated_morph_cube loads
+PASS morph cube vertices
+PASS morph cube targets
+PASS morph cube duration
+PASS morph weight set / get
+PASS morph target moves vertices
+PASS morph animation sets weights
+PASS max7_skin.fbx loads
+PASS fbx format
+PASS fbx vertices
+PASS fbx skins
+PASS fbx take found
+PASS fbx take duration
+PASS fbx animation moves joints
+PASS crate.obj loads
+PASS obj format
+PASS obj vertices
+PASS obj materials
+PASS obj image size
+PASS missing file
+PASS missing file message
+PASS missing file code
+PASS junk bytes
+PASS bad model handle: count 0
+PASS bad model handle: error code
+PASS bad model is not valid
+PASS mesh out of range: count 0
+PASS mesh out of range: error code
+PASS animation out of range
+PASS destroy lowers the model count
+PASS destroy twice
+PASS async request id
+PASS async callback request id
+PASS async load
+PASS async model vertices
+PASS async error
+async missing requested
+async missing callback: -3
+PASS async missing file fails
+checks: 140 passed, 0 failed
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_tests.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_orient_glb.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_fox_glb.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_cesium_man_glb.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_rigged_figure_glb.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_lantern_glb.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_water_bottle_glb.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_avocado_glb.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_boom_box_glb.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_box_animated_glb.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_animated_morph_cube_glb.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_fox_gltf.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_crate_obj.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_max7_skin_fbx.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_viewer_cube_anim_fbx.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_character_fox_walk.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_character_fox_walk_to_run.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_character_1.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_character_2.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_character_3.png
+screenshot C:\Users\user\AppData\Local\GMglTF\gmgltf_autotest_scene.png
+done RESULT=PASS

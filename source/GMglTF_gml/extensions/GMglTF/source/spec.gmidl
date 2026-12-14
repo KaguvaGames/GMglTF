@@ -1,0 +1,427 @@
+[gml_api]
+module GMglTF;
+
+// GMglTF: 3D models for GameMaker. glTF 2.0 (.gltf + .bin, .glb) through cgltf, FBX (binary / ASCII) and OBJ (+ .mtl)
+// through ufbx: meshes, PBR materials, textures, the node hierarchy, cameras, lights, skins and animations.
+//
+// How a model gets on screen:
+//  - gltf_load() imports the whole file at once into a model (an integer handle > 0, or a negative GltfError).
+//  - Each mesh has primitives (one material each). gltf_primitive_write() writes a primitive as a plain triangle list
+//    (no index buffer) with the attributes you ask for (GltfVertex flags), ready for vertex_create_buffer_from_buffer
+//    with the vertex format gltf_vertex_format_create(flags) builds (GMglTF_Tools script).
+//  - Nodes place meshes: draw a mesh with its node's world matrix (gltf_node_world / a pose).
+//  - Animations play through poses: gltf_pose_apply() samples a clip into a pose (blending), then
+//    gltf_pose_write_skin() writes the joint matrices of a skin for a skinning shader, gltf_pose_node_world()
+//    gives any node's matrix (to attach a sword to a hand), and gltf_primitive_write(.., pose, node) applies morph
+//    target weights.
+// Every call runs on the calling thread except gltf_load_async (a worker thread). Matrices are 16 floats, column-major
+// with the translation in elements 12-14: the layout of GameMaker's matrix arrays, so they work with matrix_set().
+// Errors: functions returning a handle or a result return a negative GltfError; counts return 0, names "", indices -1
+// and matrix elements 0. Every call sets gltf_last_error_code() / gltf_last_error(), which say why.
+// On HTML5 the same functions run in WebAssembly; files must first be fetched into memory (gltf_load_async) or added
+// with gltf_file_add. Functions taking a buffer are in the GMglTF_Tools script (they handle HTML5).
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+enum GltfError : int32
+{
+    Ok = 0,
+    InvalidHandle = -1,     // not a model / pose handle, or already destroyed
+    InvalidArgument = -2,   // a bad flag, an empty path...
+    FileNotFound = -3,      // the file (or a memory file) does not exist
+    InvalidFile = -4,       // not a glTF / GLB / FBX / OBJ file, or a damaged one
+    UnsupportedFormat = -5, // glTF 1.0, Draco / meshopt compression...
+    MissingData = -6,       // an external .bin (or image) the file needs was not found
+    OutOfRange = -7,        // a mesh / node / animation... index that does not exist
+    BufferTooSmall = -8,    // the GML buffer is too small (from the offset) for what is written
+    OutOfMemory = -9,
+    TooManyOpen = -10,      // 65536 models or poses at once
+    NotReady = -11,         // HTML5: the WebAssembly module is still loading
+    Busy = -12,
+    Internal = -13
+}
+
+// Axis conventions for gltf_load (glTF files are right-handed, +Y up, with models facing +Z)
+[global, bind = typed_gml]
+enum GltfAxes : int32
+{
+    Gltf = 0,           // as in the file: right-handed, +Y up, models face +Z
+    YUpLeftHanded = 1,  // Z mirrored: left-handed, +Y up, models face -Z
+    ZUpLeftHanded = 2,  // Y and Z swapped: left-handed, +Z up, models face +Y. GameMaker's usual 3D setup
+                        // (matrix_build_lookat with up = (0, 0, 1) and a perspective projection)
+    ZUpRightHanded = 3  // right-handed, +Z up, models face -Y (Blender's convention)
+}
+
+// Load flags for gltf_load, combined with |
+[global, bind = typed_gml]
+enum GltfLoad : int32
+{
+    Default = 0,
+    GenerateTangents = 1, // make tangents (per triangle) for primitives with normals and uvs but no tangents
+    FlipV = 2,            // v = 1 - v on every texcoord (glTF's v already matches GameMaker: 0 = top)
+    NoImages = 4          // don't read external image files (their paths are still reported)
+}
+
+// Vertex attributes for gltf_primitive_write / gltf_vertex_format_create, combined with |. A vertex holds the chosen
+// attributes in this order; position is always first and always written.
+[global, bind = typed_gml]
+enum GltfVertex : int32
+{
+    Position = 1,  // 3 x f32: vertex_format_add_position_3d
+    Normal = 2,    // 3 x f32: vertex_format_add_normal
+    Colour = 4,    // 4 x u8 RGBA: vertex_format_add_colour (white when the file has no vertex colours)
+    Texcoord = 8,  // 2 x f32: vertex_format_add_texcoord
+    Tangent = 16,  // 4 x f32 (xyz, w = bitangent sign): vertex_format_add_custom(vertex_type_float4, vertex_usage_texcoord)
+    Texcoord2 = 32,// 2 x f32, second uv set (the first one when the file has only one)
+    Joints = 64,   // 4 x u8 joint indices 0-255: vertex_format_add_custom(vertex_type_colour, vertex_usage_colour)
+                   // (a shader reads them as colour: index = floor(value * 255 + 0.5))
+    Weights = 128, // 4 x f32 joint weights (sum 1): vertex_format_add_custom(vertex_type_float4, vertex_usage_texcoord)
+    Basic = 15,    // Position | Normal | Colour | Texcoord: the attributes of GameMaker's built-in 3D shaders
+    Skinned = 207, // Basic | Joints | Weights
+    All = 255
+}
+
+// Layout of gltf_pose_write_skin's matrices
+[global, bind = typed_gml]
+enum GltfMatrixLayout : int32
+{
+    Mat4 = 0,  // 16 floats per joint, column-major (a GameMaker matrix)
+    Mat3x4 = 1 // 12 floats per joint: the 3 rows of the matrix (vec4 each), 25% fewer shader uniforms
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Structs
+// ---------------------------------------------------------------------------------------------------------------------
+
+// The argument of gltf_load_async's callback
+[global]
+class `[[GltfLoadResult]]` prototype Object
+{
+    // The id gltf_load_async returned
+    [field] property request : int32 { get; set; }
+    // The model handle (> 0), or a negative GltfError
+    [field] property model : int32 { get; set; }
+    // GltfError: Ok when model > 0
+    [field] property error : int32 { get; set; }
+    // What went wrong ("" when it worked)
+    [field] property message : string { get; set; }
+    // The path that was loaded
+    [field] property path : string { get; set; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Version and errors
+// ---------------------------------------------------------------------------------------------------------------------
+
+// "GMglTF 1.0.0 (cgltf 1.15, ufbx 0.21.3)"
+[global, bind = typed_gml]
+function gltf_get_version() : string;
+
+// GltfError of the last call that can fail (Ok when it worked)
+[global, bind = typed_gml]
+function gltf_last_error_code() : int32;
+
+// Message of the last call that failed ("" after one that worked)
+[global, bind = typed_gml]
+function gltf_last_error() : string;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Loading
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Loads a .glb, .gltf (+ its .bin and image files), .fbx or .obj (+ .mtl) file. The format comes from the extension
+// (and the file's first bytes). Returns a model handle (> 0) or a negative GltfError (see gltf_last_error()).
+// axes: a GltfAxes value. flags: GltfLoad values combined with |.
+// Memory files (gltf_file_add) are looked up before the disk, by full name or by file name.
+[global, bind = typed_gml]
+function gltf_load(path : string, axes : int32, flags : int32) : int32;
+
+[global, bind = typed_gml]
+function __gltf_load_buffer([type_hint = buffer] buffer, offset : int32, size : int32, name : string, axes : int32, flags : int32) : int32;
+
+// Loads a file on a worker thread. Returns a request id (> 0) and calls callback(GltfLoadResult) exactly once, on a
+// later frame, also when the load fails. Requests run one after the other in the order they were made.
+[global, bind = typed_gml]
+function __gltf_load_async(path : string, axes : int32, flags : int32, callback : func) : int32;
+
+// Destroys a model and its poses. Returns Ok or InvalidHandle
+[global, bind = typed_gml]
+function gltf_destroy(model : int32) : int32;
+
+// Destroys every model and pose; also runs by itself when the game ends
+[global, finish_fn, bind = typed_gml]
+function gltf_destroy_all() : unit;
+
+[global, bind = typed_gml]
+function gltf_is_valid(model : int32) : bool;
+
+// How many models are loaded
+[global, bind = typed_gml]
+function gltf_model_count() : int32;
+
+[global, bind = typed_gml]
+function __gltf_file_add(name : string, [type_hint = buffer] buffer, offset : int32, size : int32) : int32;
+
+// Removes a memory file. Returns Ok or FileNotFound
+[global, bind = typed_gml]
+function gltf_file_remove(name : string) : int32;
+
+// Removes every memory file (loaded models keep their data)
+[global, bind = typed_gml]
+function gltf_file_clear() : unit;
+
+[global, bind = typed_gml]
+function gltf_file_count() : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Model information
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Everything about the model except vertex data, as JSON (gltf_model_info() in GMglTF_Tools parses it): format,
+// bounds, scenes, nodes (with rest world matrices), meshes and primitives, materials (PBR factors, textures, alpha mode),
+// textures (samplers), images, skins, animations, cameras, lights, warnings. "" on a bad handle.
+[global, bind = typed_gml]
+function gltf_model_info_json(model : int32) : string;
+
+// "gltf", "glb", "fbx" or "obj"
+[global, bind = typed_gml]
+function gltf_get_format(model : int32) : string;
+
+// Bounds of the default scene in its rest pose (skinned meshes included), after the axis conversion.
+// index: 0 min x, 1 min y, 2 min z, 3 max x, 4 max y, 5 max z
+[global, bind = typed_gml]
+function gltf_get_bounds(model : int32, index : int32) : real;
+
+[global, bind = typed_gml]
+function gltf_scene_count(model : int32) : int32;
+
+// The scene to show by default (-1 when the file has no scene)
+[global, bind = typed_gml]
+function gltf_scene_default(model : int32) : int32;
+
+// Things the importer skipped or could not do (an unsupported extension, a missing image...)
+[global, bind = typed_gml]
+function gltf_warning_count(model : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_warning(model : int32, index : int32) : string;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Meshes and vertices
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function gltf_mesh_count(model : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_mesh_name(model : int32, mesh : int32) : string;
+
+[global, bind = typed_gml]
+function gltf_primitive_count(model : int32, mesh : int32) : int32;
+
+// Vertices of the primitive as a triangle list (3 per triangle)
+[global, bind = typed_gml]
+function gltf_primitive_vertex_count(model : int32, mesh : int32, prim : int32) : int32;
+
+// The primitive's material index (-1 = none: use a default white material)
+[global, bind = typed_gml]
+function gltf_primitive_material(model : int32, mesh : int32, prim : int32) : int32;
+
+// true when the file has this attribute (one GltfVertex value) for the primitive. Normals are always there (made
+// flat when the file has none).
+[global, bind = typed_gml]
+function gltf_primitive_has(model : int32, mesh : int32, prim : int32, attribute : int32) : bool;
+
+// Morph targets of the primitive
+[global, bind = typed_gml]
+function gltf_primitive_target_count(model : int32, mesh : int32, prim : int32) : int32;
+
+// Vertices of every primitive of every mesh
+[global, bind = typed_gml]
+function gltf_vertex_count(model : int32) : int32;
+
+// Bytes per vertex for a GltfVertex combination
+[global, bind = typed_gml]
+function gltf_vertex_stride(flags : int32) : int32;
+
+[global, bind = typed_gml]
+function __gltf_primitive_write(model : int32, mesh : int32, prim : int32, flags : int32, pose : int32, node : int32, bake : bool, [type_hint = buffer] buffer, offset : int32) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Nodes
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function gltf_node_count(model : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_node_name(model : int32, node : int32) : string;
+
+// The first node with this name, or -1
+[global, bind = typed_gml]
+function gltf_node_find(model : int32, name : string) : int32;
+
+// Parent node, or -1 for a root
+[global, bind = typed_gml]
+function gltf_node_parent(model : int32, node : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_node_child_count(model : int32, node : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_node_child(model : int32, node : int32, index : int32) : int32;
+
+// The mesh / skin / camera / light of a node, or -1
+[global, bind = typed_gml]
+function gltf_node_mesh(model : int32, node : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_node_skin(model : int32, node : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_node_camera(model : int32, node : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_node_light(model : int32, node : int32) : int32;
+
+// One element (0-15) of the node's world matrix in the rest pose
+[global, bind = typed_gml]
+function gltf_node_world(model : int32, node : int32, element : int32) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Materials, textures, images
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Material details (factors, textures, alpha mode...) are in gltf_model_info()
+[global, bind = typed_gml]
+function gltf_material_count(model : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_material_name(model : int32, material : int32) : string;
+
+[global, bind = typed_gml]
+function gltf_texture_count(model : int32) : int32;
+
+// The image of a texture, or -1
+[global, bind = typed_gml]
+function gltf_texture_image(model : int32, texture : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_image_count(model : int32) : int32;
+
+// "image/png", "image/jpeg", "image/webp", "image/ktx2"... GameMaker's sprite_add reads png and jpeg
+[global, bind = typed_gml]
+function gltf_image_mime(model : int32, image : int32) : string;
+
+// The resolved path of an external image file ("" when the image is inside the model file)
+[global, bind = typed_gml]
+function gltf_image_path(model : int32, image : int32) : string;
+
+// Bytes of the encoded image (0 when an external file was not read)
+[global, bind = typed_gml]
+function gltf_image_size(model : int32, image : int32) : int32;
+
+// Writes the encoded image (png / jpeg...) to a file, e.g. for sprite_add. Returns Ok or an error
+[global, bind = typed_gml]
+function gltf_image_save(model : int32, image : int32, path : string) : int32;
+
+[global, bind = typed_gml]
+function __gltf_image_write(model : int32, image : int32, [type_hint = buffer] buffer, offset : int32) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Skins, animations, cameras, lights
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function gltf_skin_count(model : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_skin_joint_count(model : int32, skin : int32) : int32;
+
+// The node of a joint
+[global, bind = typed_gml]
+function gltf_skin_joint(model : int32, skin : int32, index : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_animation_count(model : int32) : int32;
+
+// The clip's name ("animation_<n>" when the file has none)
+[global, bind = typed_gml]
+function gltf_animation_name(model : int32, anim : int32) : string;
+
+// Length in seconds (the last key time)
+[global, bind = typed_gml]
+function gltf_animation_duration(model : int32, anim : int32) : real;
+
+// The first animation with this name, or -1
+[global, bind = typed_gml]
+function gltf_animation_find(model : int32, name : string) : int32;
+
+// Camera and light details (fov, planes, colour, intensity, cones) are in gltf_model_info()
+[global, bind = typed_gml]
+function gltf_camera_count(model : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_light_count(model : int32) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Poses
+// ---------------------------------------------------------------------------------------------------------------------
+
+// A pose holds a translation / rotation / scale and morph weights for every node of a model. It starts in the rest
+// pose. Returns a pose handle (> 0) or a negative GltfError. Destroyed with its model.
+[global, bind = typed_gml]
+function gltf_pose_create(model : int32) : int32;
+
+[global, bind = typed_gml]
+function gltf_pose_destroy(pose : int32) : int32;
+
+// Back to the rest pose
+[global, bind = typed_gml]
+function gltf_pose_reset(pose : int32) : int32;
+
+// Samples a clip at time (seconds) and blends it into the pose: weight 1 replaces what the clip animates, 0.5 goes
+// halfway (rotations are slerped). loop: time wraps around the clip's duration; otherwise it is clamped.
+// Nodes the clip doesn't animate keep their values. Returns Ok or an error.
+[global, bind = typed_gml]
+function gltf_pose_apply(pose : int32, anim : int32, time : real, weight : real, loop : bool) : int32;
+
+// Shortcut for a cross-fade: reset, apply anim_a at time_a, then anim_b at time_b with weight blend (0 = only a,
+// 1 = only b). anim_b = -1 plays anim_a alone.
+[global, bind = typed_gml]
+function gltf_pose_blend(pose : int32, anim_a : int32, time_a : real, anim_b : int32, time_b : real, blend : real, loop : bool) : int32;
+
+// Overrides one node (after gltf_pose_apply): procedural turns, a head looking at something...
+[global, bind = typed_gml]
+function gltf_pose_set_translation(pose : int32, node : int32, x : real, y : real, z : real) : int32;
+
+// Quaternion x, y, z, w (normalized for you)
+[global, bind = typed_gml]
+function gltf_pose_set_rotation(pose : int32, node : int32, x : real, y : real, z : real, w : real) : int32;
+
+[global, bind = typed_gml]
+function gltf_pose_set_scale(pose : int32, node : int32, x : real, y : real, z : real) : int32;
+
+// Morph target weight of the node's mesh instance
+[global, bind = typed_gml]
+function gltf_pose_set_weight(pose : int32, node : int32, index : int32, value : real) : int32;
+
+[global, bind = typed_gml]
+function gltf_pose_get_weight(pose : int32, node : int32, index : int32) : real;
+
+// One element (0-15) of a node's world matrix in this pose
+[global, bind = typed_gml]
+function gltf_pose_node_world(pose : int32, node : int32, element : int32) : real;
+
+// The model a pose belongs to
+[global, bind = typed_gml]
+function gltf_pose_model(pose : int32) : int32;
+
+[global, bind = typed_gml]
+function __gltf_pose_write_skin(pose : int32, skin : int32, layout : int32, [type_hint = buffer] buffer, offset : int32) : int32;
+
+[global, bind = typed_gml]
+function __gltf_pose_write_nodes(pose : int32, [type_hint = buffer] buffer, offset : int32) : int32;

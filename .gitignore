@@ -1,0 +1,12 @@
+# downloads (sample sources, libraries' archives)
+_dl/
+# build trees
+**/source/out/
+**/source/build/
+output/
+# binaries built by CMake into the extension folder
+source/GMglTF_gml/extensions/GMglTF/*.pdb
+source/GMglTF_gml/extensions/GMglTF/*.lib
+source/GMglTF_gml/extensions/GMglTF/*.exp
+.DS_Store
+__pycache__/

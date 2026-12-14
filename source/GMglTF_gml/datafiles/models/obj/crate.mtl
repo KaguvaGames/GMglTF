@@ -1,0 +1,7 @@
+# GMglTF demo crate material
+newmtl Wood
+Ka 0 0 0
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+Ns 20
+map_Kd crate.png
