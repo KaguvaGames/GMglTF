@@ -293,6 +293,11 @@ A `.gltf` may use a `.bin` and images, an `.obj` an `.mtl` and textures.
 - On Android, GameMaker reads included files out of the APK first. `gltf_load_included` and `gltf_load_async` do this for
   the model and the files it names; for an `.fbx` with external textures, add those with `gltf_file_add`.
 
+## Support
+
+GMglTF is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
+
 ## Licences
 
 - GMglTF: free to use, also in games you sell. Your game's credits must say "Uses GMglTF by Kaguva Games". See [LICENSE](LICENSE).
