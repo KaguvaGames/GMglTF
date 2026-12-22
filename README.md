@@ -17,16 +17,20 @@ What you get from a file:
 - Morph targets: weights are animated and set per node, and applied when vertices are written.
 - An axis conversion done once at load, so models arrive in GameMaker's usual Z-up 3D setup.
 
-## Status (2026-12-12)
+## Status (2026-12-22)
 
 | Platform | Built | Autotest (140 checks + 21 screenshots of the demo pages) |
 |---|---|---|
 | Windows x64 | yes (VS 2022 Build Tools) | **passes**, 140 / 0 |
 | macOS universal (arm64 + x86_64) | yes (Apple clang) | **passes**, 140 / 0 |
 | Linux x64 | yes (clang, built on Ubuntu 22.04) | **passes**, 140 / 0 (Ubuntu 24.04 virtual machine) |
-| Android arm64-v8a, armeabi-v7a, x86_64 | yes (NDK r27, 16 KB page aligned) | **passes**, 140 / 0 (arm64, Android 15 emulator). No real phone; the other two ABIs were not run |
+| Android arm64-v8a, armeabi-v7a, x86_64 | yes (NDK r27, 16 KB page aligned) | **passes**, 140 / 0 (arm64, Android 15 emulator). The armeabi-v7a and x86_64 libraries were not run |
+| Pixel 9 (real phone, Android 17) | the same arm64 APK | **passes**, 140 / 0, 2026-12-22; all 21 screenshots correct |
 | HTML5 | yes ([WebAssembly](#html5), 200 KB gzipped) | **passes**, 140 / 0 (headless Edge, software WebGL). No Firefox, Safari or phone browser yet |
-| iOS xcframework (arm64; simulator arm64 + x86_64) | yes | not run: needs a device or simulator build |
+| iOS xcframework (arm64; simulator arm64 + x86_64) | yes | **passes** on a real iPhone 13, 140 / 0 (2026-12-12). The simulator was not run |
+
+Never tried: other Android or iOS phones, 32-bit ARM and x86_64 Android, the iOS simulator, Firefox, Safari and phone
+browsers. FBX blend shapes are not imported.
 
 ## Quick start
 
