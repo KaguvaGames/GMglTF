@@ -32,6 +32,28 @@ What you get from a file:
 Never tried: other Android or iOS phones, 32-bit ARM and x86_64 Android, the iOS simulator, Firefox, Safari and phone
 browsers. FBX blend shapes are not imported.
 
+## Speed
+
+Measured on the Windows PC (desktop, VM build, runtime 2024.14.4.268). The median of several rounds after a warm-up.
+Lower is faster.
+
+| Case | GMglTF | Plain GML |
+|---|---|---|
+| Load fox.glb (163 KB, skinned, 3 clips) | 0.43 ms | no built-in way |
+| Load lantern.glb (654 KB, 3 meshes, 4 images) | 1.54 ms | no built-in way |
+| Vertex buffers of boom_box.glb (18,108 vertices) | 1.01 ms | 20.3 ms |
+| One animated fox, one frame (24 joints, cross-fade + skin matrices) | 12.9 µs | no built-in way |
+| 100 animated foxes, one frame | 1.29 ms | no built-in way |
+
+- Loads are timed from a buffer already in memory: reading the file is not counted.
+- Images stay as compressed PNG / JPEG bytes when a model loads. `gltf_image_sprite` decodes them later, which is not counted.
+- The plain GML vertex buffers start from vertex data already decoded into GML arrays, and are built with
+  `vertex_begin`, `vertex_position_3d`, `vertex_normal`, `vertex_colour` and `vertex_texcoord`. The decoding is not
+  counted, which favours GML.
+- GameMaker has no glTF loader or skeletal animation of its own, so the other rows have nothing to compare with.
+- Run it yourself: start the demo with `GMGLTF_BENCH=1` (or `-bench`, or `index.html?bench=1`). It logs `BENCH` lines
+  to `gmgltf_autotest_log.txt`. `tools/windows/gl_task.ps1 -Bench` builds and runs it on Windows.
+
 ## Quick start
 
 ```gml

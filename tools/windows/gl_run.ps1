@@ -1,6 +1,7 @@
-# Builds the GMglTF demo with Igor and runs its autotest (GMGLTF_AUTOTEST=1). Must run in the desktop session
+# Builds the GMglTF demo with Igor and runs its autotest (GMGLTF_AUTOTEST=1), or with -Bench its speed benchmark.
+# Must run in the desktop session
 # (see mm_task.ps1). Usage: gl_run.ps1 -Root <repo folder> -Work <scratch folder>
-param([string]$Root = (Resolve-Path "$PSScriptRoot\..\..").Path, [string]$Work = 'C:\gmx\gmgltf\work')
+param([string]$Root = (Resolve-Path "$PSScriptRoot\..\..").Path, [string]$Work = 'C:\gmx\gmgltf\work', [switch]$Bench)
 $ErrorActionPreference = 'Continue'
 $proj = "$Root\source\GMglTF_gml\GMglTF.yyp"
 $out = "$Work\out"
@@ -31,7 +32,7 @@ Expand-Archive "$Work\game.zip" -DestinationPath $bin -Force
 Get-ChildItem $bin -Filter *.dll | ForEach-Object { "  bin: $($_.Name) $($_.Length)" }
 $save = Join-Path $env:LOCALAPPDATA 'GMglTF'
 Get-ChildItem $save -Filter 'gmgltf_autotest_*' -ErrorAction SilentlyContinue | Remove-Item -Force
-$env:GMGLTF_AUTOTEST = '1'
+if ($Bench) { $env:GMGLTF_BENCH = '1' } else { $env:GMGLTF_AUTOTEST = '1' }
 $p = Start-Process -FilePath $runner -ArgumentList "-game `"$bin\data.win`" -debugoutput `"$out\runner.log`"" -WorkingDirectory $bin -PassThru
 if (-not $p.WaitForExit(300000)) { $p.Kill(); 'TIMEOUT' }
 "exit code: $($p.ExitCode)"

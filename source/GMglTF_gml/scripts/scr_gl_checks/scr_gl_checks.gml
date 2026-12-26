@@ -491,3 +491,128 @@ function gl_backward_faces(_model)
         }
     return [_bad, _all];
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Speed benchmark (GMGLTF_BENCH=1, or -bench / ?bench=1): every case is warmed up, then timed in several rounds, and
+// the median time of one operation is logged as "BENCH <case> | <GMglTF ms> | <plain GML ms or ->".
+// Plain GML is measured only where GameMaker can do the same job by itself (building vertex buffers from vertex data
+// already decoded into arrays; the decoding is not counted, which favours GML).
+
+/// Median of the times of one call of _fn, in milliseconds: _warm calls first, then _rounds rounds of _per calls
+function gl_bench_time(_fn, _per, _rounds = 15, _warm = 3)
+{
+    repeat (_warm) _fn();
+    var _t = array_create(_rounds, 0);
+    for (var _r = 0; _r < _rounds; _r++)
+    {
+        var _t0 = get_timer();
+        repeat (_per) _fn();
+        _t[_r] = (get_timer() - _t0) / 1000 / _per;
+    }
+    array_sort(_t, true);
+    return _t[_rounds div 2];
+}
+
+function gl_bench_ms(_v)
+{
+    return _v < 0.1 ? string_format(_v * 1000, 1, 1) + " us" : (_v < 10 ? string_format(_v, 1, 2) : string_format(_v, 1, 1)) + " ms";
+}
+
+function gl_bench()
+{
+    gl_log("BENCH start " + gltf_get_version() + " os_type " + string(os_type) + (code_is_compiled() ? " YYC" : " VM"));
+    var _axes = GltfAxes.ZUpLeftHanded;
+
+    // 1, 2: loading a .glb from memory (file read not counted), then freeing it
+    var _cases = [["Load fox.glb (163 KB, skinned, 3 clips)", "models/fox.glb"], ["Load lantern.glb (654 KB, 3 meshes, 4 images)", "models/lantern.glb"]];
+    for (var _i = 0; _i < array_length(_cases); _i++)
+    {
+        var _b = buffer_load(_cases[_i][1]);
+        var _name = _cases[_i][1];
+        var _ms = gl_bench_time(method({ b: _b, n: _name, a: _axes }, function() { gltf_destroy(gltf_load_buffer(b, n, a)); }), 10);
+        gl_log("BENCH " + _cases[_i][0] + " | " + gl_bench_ms(_ms) + " | -");
+        buffer_delete(_b);
+    }
+
+    // 3: vertex buffers for every primitive of boom_box.glb (18,108 vertices, position + normal + colour + uv), frozen
+    var _m = gltf_load_included("models/boom_box.glb", _axes);
+    var _fmt = gltf_vertex_format_create(GltfVertex.Basic);
+    var _np = gltf_primitive_count(_m, 0);
+    var _ext = method({ m: _m, f: _fmt, np: _np }, function()
+    {
+        for (var _p = 0; _p < np; _p++) vertex_delete_buffer(gltf_vertex_buffer_create(m, 0, _p, GltfVertex.Basic, f));
+    });
+    // the same vertices decoded once into GML arrays, then built with vertex_begin / vertex_position_3d...
+    var _data = [];
+    for (var _p = 0; _p < _np; _p++)
+    {
+        var _n = gltf_primitive_vertex_count(_m, 0, _p);
+        var _vb = buffer_create(_n * 36, buffer_fixed, 1);
+        gltf_primitive_write(_m, 0, _p, GltfVertex.Basic, _vb);
+        var _d = { n: _n, x: array_create(_n), y: array_create(_n), z: array_create(_n), nx: array_create(_n), ny: array_create(_n), nz: array_create(_n),
+                   c: array_create(_n), a: array_create(_n), u: array_create(_n), v: array_create(_n) };
+        buffer_seek(_vb, buffer_seek_start, 0);
+        for (var _k = 0; _k < _n; _k++)
+        {
+            _d.x[_k] = buffer_read(_vb, buffer_f32); _d.y[_k] = buffer_read(_vb, buffer_f32); _d.z[_k] = buffer_read(_vb, buffer_f32);
+            _d.nx[_k] = buffer_read(_vb, buffer_f32); _d.ny[_k] = buffer_read(_vb, buffer_f32); _d.nz[_k] = buffer_read(_vb, buffer_f32);
+            var _r = buffer_read(_vb, buffer_u8), _g = buffer_read(_vb, buffer_u8), _bl = buffer_read(_vb, buffer_u8);
+            _d.c[_k] = make_colour_rgb(_r, _g, _bl); _d.a[_k] = buffer_read(_vb, buffer_u8) / 255;
+            _d.u[_k] = buffer_read(_vb, buffer_f32); _d.v[_k] = buffer_read(_vb, buffer_f32);
+        }
+        buffer_delete(_vb);
+        array_push(_data, _d);
+    }
+    var _gml = method({ data: _data, f: _fmt }, function()
+    {
+        for (var _p = 0; _p < array_length(data); _p++)
+        {
+            var _d = data[_p], _x = _d.x, _y = _d.y, _z = _d.z, _nx = _d.nx, _ny = _d.ny, _nz = _d.nz, _c = _d.c, _a = _d.a, _u = _d.u, _v = _d.v;
+            var _vb = vertex_create_buffer();
+            vertex_begin(_vb, f);
+            var _n = _d.n;
+            for (var _k = 0; _k < _n; _k++)
+            {
+                vertex_position_3d(_vb, _x[_k], _y[_k], _z[_k]);
+                vertex_normal(_vb, _nx[_k], _ny[_k], _nz[_k]);
+                vertex_colour(_vb, _c[_k], _a[_k]);
+                vertex_texcoord(_vb, _u[_k], _v[_k]);
+            }
+            vertex_end(_vb);
+            vertex_freeze(_vb);
+            vertex_delete_buffer(_vb);
+        }
+    });
+    gl_log("BENCH Vertex buffers of boom_box.glb (18,108 vertices) | " + gl_bench_ms(gl_bench_time(_ext, 5)) + " | " + gl_bench_ms(gl_bench_time(_gml, 2, 9, 2)));
+    gltf_destroy(_m);
+
+    // 4, 5: one frame of an animated character (cross-fade Walk -> Run, skin matrices written for the shader), then 100 of them
+    var _fox = gltf_load_included("models/fox.glb", _axes);
+    var _walk = gltf_animation_find(_fox, "Walk"), _run = gltf_animation_find(_fox, "Run");
+    var _joints = gltf_skin_joint_count(_fox, 0);
+    var _poses = array_create(100);
+    for (var _i = 0; _i < 100; _i++) _poses[_i] = gltf_pose_create(_fox);
+    var _sb = buffer_create(100 * _joints * 48, buffer_fixed, 4);
+    var _st = { poses: _poses, b: _sb, wa: _walk, ru: _run, t: 0, j: _joints };
+    var _one = method(_st, function()
+    {
+        t += 1 / 60;
+        gltf_pose_blend(poses[0], wa, t, ru, t, 0.5, true);
+        gltf_pose_write_skin(poses[0], 0, GltfMatrixLayout.Mat3x4, b, 0);
+    });
+    var _many = method(_st, function()
+    {
+        t += 1 / 60;
+        for (var _i = 0; _i < 100; _i++)
+        {
+            gltf_pose_blend(poses[_i], wa, t + _i * 0.07, ru, t + _i * 0.05, (_i mod 10) / 10, true);
+            gltf_pose_write_skin(poses[_i], 0, GltfMatrixLayout.Mat3x4, b, _i * j * 48);
+        }
+    });
+    gl_log("BENCH One animated fox, one frame (" + string(_joints) + " joints, cross-fade + skin matrices) | " + gl_bench_ms(gl_bench_time(_one, 200)) + " | -");
+    gl_log("BENCH 100 animated foxes, one frame | " + gl_bench_ms(gl_bench_time(_many, 5)) + " | -");
+    buffer_delete(_sb);
+    gltf_destroy(_fox);
+    vertex_format_delete(_fmt);
+    gl_log("done RESULT=BENCH");
+}

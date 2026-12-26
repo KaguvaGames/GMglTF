@@ -7,6 +7,9 @@ global.gl_autotest = environment_get_variable("GMGLTF_AUTOTEST") == "1";
 for (var _i = 0; _i <= parameter_count(); _i++) if (string_pos("autotest", parameter_string(_i)) > 0) global.gl_autotest = true;
 // phones have no environment variables: tools/windows/gl_apk.ps1 -Autotest puts this file in the APK
 if (os_type == os_android && file_exists("gmgltf_run_autotest.txt")) global.gl_autotest = true;
+// the speed benchmark (scr_gl_checks): GMGLTF_BENCH=1, "-bench", or index.html?bench=1
+global.gl_bench = environment_get_variable("GMGLTF_BENCH") == "1";
+for (var _i = 0; _i <= parameter_count(); _i++) if (string_pos("bench", parameter_string(_i)) > 0) global.gl_bench = true;
 global.gl_auto_rooms = [rm_gl_tests, rm_gl_viewer, rm_gl_character, rm_gl_scene];
 global.gl_auto_index = -1;
 gl_render_init();
