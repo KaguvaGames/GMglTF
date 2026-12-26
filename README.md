@@ -17,6 +17,20 @@ What you get from a file:
 - Morph targets: weights are animated and set per node, and applied when vertices are written.
 - An axis conversion done once at load, so models arrive in GameMaker's usual Z-up 3D setup.
 
+## When to use it
+
+**A good choice for:**
+
+- Loading glTF, FBX and OBJ models straight from the file, while the game runs.
+- Drawing models your own way: you get the vertices, materials, bones and animations, and write the shader yourself.
+- Models that players or mods bring, or that are downloaded during play.
+
+**Better with something else:**
+
+- A ready 3D look with light and shadows: GMRender3D loads .glb files and draws them, with no drawing code of your own.
+- Characters that mix many animations, aim or place their feet on slopes: GMOzz is made for that and reads .glb itself.
+- A few still models that never change: vertex buffers exported beforehand and loaded with buffer_load need no extension.
+
 ## Status (2026-12-22)
 
 | Platform | Built | Autotest (140 checks + 21 screenshots of the demo pages) |
