@@ -6,6 +6,7 @@ var _pages = [
     ["Model viewer", rm_gl_viewer, "Every sample model with an orbit camera"],
     ["Animated character", rm_gl_character, "GPU skinning, clip switching with cross-fades, a node attachment"],
     ["Scene", rm_gl_scene, "Several models placed together, animated"],
+    ["Winter night", rm_gl_winter, "Five foxes run, walk and look around: blended clips, lanterns, snow, northern lights"],
     ["Self-test", rm_gl_tests, "Counts, bounds, poses, FBX / OBJ, errors"],
 ];
 for (var _i = 0; _i < array_length(_pages); _i++)

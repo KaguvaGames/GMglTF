@@ -18,6 +18,7 @@ ROOMS = {
     "rm_gl_viewer": ["obj_gl_viewer"],
     "rm_gl_character": ["obj_gl_character"],
     "rm_gl_scene": ["obj_gl_scene"],
+    "rm_gl_winter": ["obj_gl_winter"],
     "rm_gl_tests": ["obj_gl_tests"],
 }
 EXT_SCRIPTS = ["GMglTF_API", "GMglTF_Tools", "GMglTF_web"]

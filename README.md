@@ -6,6 +6,10 @@
 
 Both libraries fill the same model, so every format has the same API. Function names keep the `gltf_` prefix.
 
+![Five foxes run through a snowy night, under northern lights](docs/winter.jpg)
+
+The demo's page "Winter night": five foxes run, fall into a walk and stop to look around. Each is `fox.glb` with a pose of its own, and `gltf_pose_blend` mixes its clips by how fast it goes. The lanterns are `lantern.glb`; the trees, snow, sky and light are made by the demo. `GMGLTF_SHOW=1` saves the page as pictures.
+
 What you get from a file:
 - Vertex data ready for `vertex_create_buffer_from_buffer`: plain triangle lists with no index buffer, in a
   [documented format](#vertex-format) whose attributes you choose.

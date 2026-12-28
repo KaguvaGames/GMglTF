@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"sh_gl_winter_skinned",
+  "name":"sh_gl_winter_skinned",
+  "parent":{"name":"Shaders","path":"folders/Demo/Shaders.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}
