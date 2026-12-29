@@ -339,12 +339,12 @@ A `.gltf` may use a `.bin` and images, an `.obj` an `.mtl` and textures.
 
 ## Support
 
-GMglTF is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMglTF is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licences
 
-- GMglTF: free to use, also in games you sell. Your game's credits must say "Uses GMglTF by Kaguva Games". See [LICENSE](LICENSE).
+- GMglTF: free to use, also in games you sell. Your game's credits must say "Uses GMglTF by Kaguva". See [LICENSE](LICENSE).
 - Bundled: cgltf (MIT, Johannes Kuhlmann) and ufbx (MIT / public domain, Samuli Raivio). Their licence files are in
   `third_party/`.
 - Sample models: CC0 or CC BY 4.0, credited in `datafiles/models/CREDITS.txt`.
