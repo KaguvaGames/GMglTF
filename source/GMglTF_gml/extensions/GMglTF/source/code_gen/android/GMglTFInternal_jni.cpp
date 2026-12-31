@@ -699,6 +699,19 @@ static jdouble __JNI_WRAPPER__gltf_pose_model_762E255C62CC(JNIEnv* /* env */, jc
     return static_cast<jdouble>(__ret);
 }
 
+// __gltf_pose_set_rotations JNI wrapper signature: (Ljava/nio/ByteBuffer;D)D
+static jdouble __JNI_WRAPPER____gltf_pose_set_rotations_4E8DFA142CB9(JNIEnv* env, jclass /* GMglTFBridge */, jobject __arg_buffer, jdouble __arg_buffer_length)
+{
+    void* __arg_buffer_ptr = env->GetDirectBufferAddress(__arg_buffer);
+    jlong __arg_buffer_cap = env->GetDirectBufferCapacity(__arg_buffer);
+    if (!__arg_buffer_ptr || __arg_buffer_cap <= 0) {
+        throwIAE(env, "__arg_buffer must be a DIRECT ByteBuffer");
+        return 0.0;
+    }
+    double __ret = __EXT_NATIVE____gltf_pose_set_rotations((char *)__arg_buffer_ptr, static_cast<double>(__arg_buffer_length));
+    return static_cast<jdouble>(__ret);
+}
+
 // __gltf_pose_write_skin JNI wrapper signature: (Ljava/nio/ByteBuffer;D)D
 static jdouble __JNI_WRAPPER____gltf_pose_write_skin_EA739788329D(JNIEnv* env, jclass /* GMglTFBridge */, jobject __arg_buffer, jdouble __arg_buffer_length)
 {
@@ -834,6 +847,7 @@ extern "C" {
             { "__EXT_JNI__gltf_pose_get_weight", "(DDD)D", (void*)__JNI_WRAPPER__gltf_pose_get_weight_8CFE22F9838D },
             { "__EXT_JNI__gltf_pose_node_world", "(DDD)D", (void*)__JNI_WRAPPER__gltf_pose_node_world_D73B04F8E13C },
             { "__EXT_JNI__gltf_pose_model", "(D)D", (void*)__JNI_WRAPPER__gltf_pose_model_762E255C62CC },
+            { "__EXT_JNI____gltf_pose_set_rotations", "(Ljava/nio/ByteBuffer;D)D", (void*)__JNI_WRAPPER____gltf_pose_set_rotations_4E8DFA142CB9 },
             { "__EXT_JNI____gltf_pose_write_skin", "(Ljava/nio/ByteBuffer;D)D", (void*)__JNI_WRAPPER____gltf_pose_write_skin_EA739788329D },
             { "__EXT_JNI____gltf_pose_write_nodes", "(Ljava/nio/ByteBuffer;D)D", (void*)__JNI_WRAPPER____gltf_pose_write_nodes_4C4C153E1B73 },
         };

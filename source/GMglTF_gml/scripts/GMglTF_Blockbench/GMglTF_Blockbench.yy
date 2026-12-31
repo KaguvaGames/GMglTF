@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMglTF_Blockbench",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMglTF_Blockbench",
+  "parent":{"name":"GMglTF","path":"folders/GMglTF.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

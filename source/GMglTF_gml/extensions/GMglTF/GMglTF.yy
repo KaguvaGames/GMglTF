@@ -1328,6 +1328,24 @@
         },
         {
           "$GMExtensionFunction":"",
+          "%Name":"____gltf_pose_set_rotations",
+          "argCount":2,
+          "args":[
+            1,
+            2,
+          ],
+          "documentation":"@param {Pointer} _arg_buffer\n@param {Real} _arg_buffer_length\n@returns {Real}",
+          "externalName":"__EXT_NATIVE____gltf_pose_set_rotations",
+          "help":"",
+          "hidden":true,
+          "kind":4,
+          "name":"____gltf_pose_set_rotations",
+          "resourceType":"GMExtensionFunction",
+          "resourceVersion":"2.0",
+          "returnType":2,
+        },
+        {
+          "$GMExtensionFunction":"",
           "%Name":"____gltf_pose_write_skin",
           "argCount":2,
           "args":[

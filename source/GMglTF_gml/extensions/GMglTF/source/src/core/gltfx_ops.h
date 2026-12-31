@@ -73,6 +73,8 @@ std::int32_t pose_apply(std::int32_t pose, std::int32_t anim, double time, doubl
 std::int32_t pose_blend(std::int32_t pose, std::int32_t anim_a, double time_a, std::int32_t anim_b, double time_b, double blend, bool loop);
 std::int32_t pose_set_translation(std::int32_t pose, std::int32_t node, double x, double y, double z);
 std::int32_t pose_set_rotation(std::int32_t pose, std::int32_t node, double x, double y, double z, double w);
+// count records of 20 bytes: int32 node, float x, y, z, w. All or nothing: a bad node changes no rotation
+std::int32_t pose_set_rotations(std::int32_t pose, const std::uint8_t* data, std::int64_t size, std::int32_t count);
 std::int32_t pose_set_scale(std::int32_t pose, std::int32_t node, double x, double y, double z);
 std::int32_t pose_set_weight(std::int32_t pose, std::int32_t node, std::int32_t index, double value);
 double pose_get_weight(std::int32_t pose, std::int32_t node, std::int32_t index);

@@ -593,6 +593,16 @@
  */
 
 /**
+ * @function_partial __gltf_pose_set_rotations
+ * @param {Real} pose
+ * @param {Buffer} buffer
+ * @param {Real} offset
+ * @param {Real} count
+ * @returns {Real}
+ * @function_end
+ */
+
+/**
  * @function_partial __gltf_pose_write_skin
  * @param {Real} pose
  * @param {Real} skin

@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMglTF_VRM",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMglTF_VRM",
+  "parent":{"name":"GMglTF","path":"folders/GMglTF.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

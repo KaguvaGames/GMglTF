@@ -92,6 +92,7 @@ public final class GMglTFBridge {
     public static native double __EXT_JNI__gltf_pose_get_weight(double pose, double node, double index);
     public static native double __EXT_JNI__gltf_pose_node_world(double pose, double node, double element);
     public static native double __EXT_JNI__gltf_pose_model(double pose);
+    public static native double __EXT_JNI____gltf_pose_set_rotations(ByteBuffer __arg_buffer, double __arg_buffer_length);
     public static native double __EXT_JNI____gltf_pose_write_skin(ByteBuffer __arg_buffer, double __arg_buffer_length);
     public static native double __EXT_JNI____gltf_pose_write_nodes(ByteBuffer __arg_buffer, double __arg_buffer_length);
 }

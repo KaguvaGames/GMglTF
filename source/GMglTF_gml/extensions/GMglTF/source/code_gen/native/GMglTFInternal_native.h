@@ -198,5 +198,6 @@ std::int32_t gltf_pose_set_weight(std::int32_t pose, std::int32_t node, std::int
 double gltf_pose_get_weight(std::int32_t pose, std::int32_t node, std::int32_t index);
 double gltf_pose_node_world(std::int32_t pose, std::int32_t node, std::int32_t element);
 std::int32_t gltf_pose_model(std::int32_t pose);
+std::int32_t __gltf_pose_set_rotations(std::int32_t pose, gm::wire::GMBuffer buffer, std::int32_t offset, std::int32_t count);
 std::int32_t __gltf_pose_write_skin(std::int32_t pose, std::int32_t skin, std::int32_t layout, gm::wire::GMBuffer buffer, std::int32_t offset);
 std::int32_t __gltf_pose_write_nodes(std::int32_t pose, gm::wire::GMBuffer buffer, std::int32_t offset);

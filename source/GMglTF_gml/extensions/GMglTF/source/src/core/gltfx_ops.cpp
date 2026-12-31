@@ -539,6 +539,39 @@ std::int32_t pose_set_rotation(std::int32_t pose, std::int32_t node, double x, d
     return kOk;
 }
 
+std::int32_t pose_set_rotations(std::int32_t pose, const std::uint8_t* data, std::int64_t size, std::int32_t count)
+{
+    Model* m = nullptr;
+    Pose* p = get_pose(pose, &m);
+    if (p == nullptr) return kInvalidHandle;
+    if (count < 0)
+    {
+        set_error(kInvalidArgument, "the count of rotations is negative");
+        return kInvalidArgument;
+    }
+    const std::int64_t need = static_cast<std::int64_t>(count) * 20;
+    if (size < need || (need > 0 && data == nullptr))
+    {
+        set_error(kBufferTooSmall, "the rotations need " + std::to_string(need) + " bytes from the offset");
+        return kBufferTooSmall;
+    }
+    std::int32_t node = 0;
+    for (std::int64_t i = 0; i < need; i += 20)
+    {
+        std::memcpy(&node, data + i, 4);
+        if (!in(m->nodes, node, "node")) return kOutOfRange;
+    }
+    for (std::int64_t i = 0; i < need; i += 20)
+    {
+        std::memcpy(&node, data + i, 4);
+        float* r = &p->r[static_cast<std::size_t>(node) * 4];
+        std::memcpy(r, data + i + 4, 16);
+        quat_normalize(r);
+    }
+    if (count > 0) p->dirty = true;
+    return kOk;
+}
+
 std::int32_t pose_set_scale(std::int32_t pose, std::int32_t node, double x, double y, double z)
 {
     Model* m = nullptr;

@@ -43,7 +43,7 @@ ws.addEventListener("message", (m) => {
   if (msg.method === "Runtime.consoleAPICalled")
     logs.push(`[${msg.params.type}] ` + msg.params.args.map((a) => a.value ?? a.description ?? "").join(" "));
   if (msg.method === "Runtime.exceptionThrown")
-    logs.push("[exception] " + (msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text));
+    { const e = msg.params.exceptionDetails; logs.push("[exception] " + (e.exception?.description || e.text) + ' ' + JSON.stringify(e.exception?.preview?.properties ?? '').slice(0, 1500) + ' ' + JSON.stringify(e.stackTrace?.callFrames?.map(f => f.functionName + ':' + f.columnNumber).slice(0, 12) ?? '')); }
 });
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const mouse = async (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });

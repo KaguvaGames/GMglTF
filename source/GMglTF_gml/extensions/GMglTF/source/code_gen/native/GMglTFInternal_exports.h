@@ -82,6 +82,7 @@ GMEXPORT double __EXT_NATIVE__gltf_pose_set_weight(double pose, double node, dou
 GMEXPORT double __EXT_NATIVE__gltf_pose_get_weight(double pose, double node, double index);
 GMEXPORT double __EXT_NATIVE__gltf_pose_node_world(double pose, double node, double element);
 GMEXPORT double __EXT_NATIVE__gltf_pose_model(double pose);
+GMEXPORT double __EXT_NATIVE____gltf_pose_set_rotations(char* __arg_buffer, double __arg_buffer_length);
 GMEXPORT double __EXT_NATIVE____gltf_pose_write_skin(char* __arg_buffer, double __arg_buffer_length);
 GMEXPORT double __EXT_NATIVE____gltf_pose_write_nodes(char* __arg_buffer, double __arg_buffer_length);
 

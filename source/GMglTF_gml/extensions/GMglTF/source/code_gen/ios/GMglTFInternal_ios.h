@@ -76,6 +76,7 @@
 - (double)__EXT_NATIVE__gltf_pose_get_weight:(double)pose arg1:(double)node arg2:(double)index;
 - (double)__EXT_NATIVE__gltf_pose_node_world:(double)pose arg1:(double)node arg2:(double)element;
 - (double)__EXT_NATIVE__gltf_pose_model:(double)pose;
+- (double)__EXT_NATIVE____gltf_pose_set_rotations:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
 - (double)__EXT_NATIVE____gltf_pose_write_skin:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
 - (double)__EXT_NATIVE____gltf_pose_write_nodes:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
 - (double)__EXT_NATIVE__GMglTF_invocation_handler:(char*)__ret_buffer arg1:(double)__ret_buffer_length;

@@ -4,11 +4,22 @@
 - **glTF 2.0** (`.gltf` + `.bin` + images, `.glb`) through [cgltf](https://github.com/jkuhlmann/cgltf) 1.15.
 - **FBX** (binary and ASCII) and **OBJ** (+ `.mtl`) through [ufbx](https://github.com/ufbx/ufbx) 0.21.3.
 
-Both libraries fill the same model, so every format has the same API. Function names keep the `gltf_` prefix.
+- **Blockbench** (`.bbmodel`): the project file itself, with its bones, pictures and animations. [docs/BLOCKBENCH.md](docs/BLOCKBENCH.md)
+- **VRM** (`.vrm` 1.0 and 0.x, `.vrma`): characters with faces, eyes that follow, swinging hair, toon look, and a licence that your game can read. [docs/VRM.md](docs/VRM.md)
+
+All of them fill the same model, so every format has the same API. Function names keep the `gltf_` prefix. Blockbench and VRM are read by scripts in GML on top of the native part.
 
 ![Five foxes run through a snowy night, under northern lights](docs/winter.jpg)
 
 The demo's page "Winter night": five foxes run, fall into a walk and stop to look around. Each is `fox.glb` with a pose of its own, and `gltf_pose_blend` mixes its clips by how fast it goes. The lanterns are `lantern.glb`; the trees, snow, sky and light are made by the demo. `GMGLTF_SHOW=1` saves the page as pictures.
+
+![A stone giant with a garden on its back wakes in a meadow of blocks, and chicks run around it](docs/meadow.jpg)
+
+[The film](docs/meadow.mp4) (24 s): everything alive in this meadow is a `.bbmodel` file, loaded while the game runs: `gltf_blockbench_load("golem.bbmodel")`.
+
+![Vesper dances on a terrace above the clouds](docs/vesper.jpg)
+
+[The film](docs/vesper.mp4) (20 s): one `.vrm` file dances a `.vrma` file. Her eyes follow a light, her face changes, hair and dress swing.
 
 What you get from a file:
 - Vertex data ready for `vertex_create_buffer_from_buffer`: plain triangle lists with no index buffer, in a
@@ -27,7 +38,7 @@ What you get from a file:
 
 - Loading glTF, FBX and OBJ models straight from the file, while the game runs.
 - Drawing models your own way: you get the vertices, materials, bones and animations, and write the shader yourself.
-- Models that players or mods bring, or that are downloaded during play.
+- Models that players or mods bring, or that are downloaded during play. Blockbench models and VRM characters are the ones they are most likely to have.
 
 **Better with something else:**
 
@@ -35,20 +46,24 @@ What you get from a file:
 - Characters that mix many animations, aim or place their feet on slopes: GMOzz is made for that and reads .glb itself.
 - A few still models that never change: vertex buffers exported beforehand and loaded with buffer_load need no extension.
 
-## Status (2026-12-22)
+## Status (2026-12-30)
 
-| Platform | Built | Autotest (140 checks + 21 screenshots of the demo pages) |
+The self-test has 565 checks and 24 pictures of the demo's pages: 148 checks for the native part, 417 for Blockbench and VRM files. HTML5 has two fewer, because a browser decodes pictures later. The native libraries are those of 2026-12-30.
+
+| Platform | Built | Self-test |
 |---|---|---|
-| Windows x64 | yes (VS 2022 Build Tools) | **passes**, 140 / 0 |
-| macOS universal (arm64 + x86_64) | yes (Apple clang) | **passes**, 140 / 0 |
-| Linux x64 | yes (clang, built on Ubuntu 22.04) | **passes**, 140 / 0 (Ubuntu 24.04 virtual machine) |
-| Android arm64-v8a, armeabi-v7a, x86_64 | yes (NDK r27, 16 KB page aligned) | **passes**, 140 / 0 (arm64, Android 15 emulator). The armeabi-v7a and x86_64 libraries were not run |
-| Pixel 9 (real phone, Android 17) | the same arm64 APK | **passes**, 140 / 0, 2026-12-22; all 21 screenshots correct |
-| HTML5 | yes ([WebAssembly](#html5), 200 KB gzipped) | **passes**, 140 / 0 (headless Edge, software WebGL). No Firefox, Safari or phone browser yet |
-| iOS xcframework (arm64; simulator arm64 + x86_64) | yes | **passes** on a real iPhone 13, 140 / 0 (2026-12-12). The simulator was not run |
+| Windows x64 | yes (VS 2022 Build Tools) | **passes**, 565 of 565 |
+| macOS universal (arm64 + x86_64) | yes (Apple clang) | **passes** on an M1, 565 of 565 |
+| Linux x64 | yes (clang, built on Ubuntu 22.04) | **passes**, 565 of 565 (Ubuntu 24.04 virtual machine) |
+| HTML5 | yes ([WebAssembly](#html5), 200 KB gzipped) | **passes**, 563 of 563 (headless Edge, software WebGL). No Firefox, Safari or phone browser yet |
+| Android arm64-v8a, armeabi-v7a, x86_64 | yes (NDK r27, 16 KB page aligned) | **passes**, 565 of 565 (arm64, Android 15 emulator). The armeabi-v7a and x86_64 libraries were not run |
+| iOS xcframework (arm64; simulator arm64 + x86_64) | yes | **passes**, 565 of 565 (iOS 27 simulator; the page "Winter night" was left out there, it is too slow without a graphics card) |
+| A real iPhone 13 | yes | **passes**, 565 of 565 (2026-12-31) |
+| A real Pixel 9 (Android 17) | yes | **passes**, 565 of 565 (2026-12-31) |
 
-Never tried: other Android or iOS phones, 32-bit ARM and x86_64 Android, the iOS simulator, Firefox, Safari and phone
-browsers. FBX blend shapes are not imported.
+Never tried: other phones, 32-bit ARM and x86_64 Android, Firefox, Safari and phone browsers. FBX blend shapes are not imported.
+
+A damaged `.vrm` or `.bbmodel` is refused with a reason. For `.gltf`, `.glb`, `.fbx` and `.obj` from strangers: names with broken letters (no valid UTF-8) stop an Android app that runs under the system's checks, such as an emulator.
 
 ## Speed
 
@@ -62,7 +77,14 @@ Lower is faster.
 | Vertex buffers of boom_box.glb (18,108 vertices) | 1.01 ms | 20.3 ms |
 | One animated fox, one frame (24 joints, cross-fade + skin matrices) | 12.9 µs | no built-in way |
 | 100 animated foxes, one frame | 1.29 ms | no built-in way |
+| Load vesper.vrm (a whole VRM character, ready to draw) | 38.8 ms | no built-in way |
+| Vesper, one frame: copying a dance from a .vrma | 1.2 ms | no built-in way |
+| Vesper, one frame: eyes, face, hair, scarf and skirt | 2.8 ms | no built-in way |
+| Load the 4 .bbmodel files of the meadow and build its scene | 0.8 to 0.9 s | no built-in way |
 
+- On an iPhone 13: vesper.vrm loads in 17.9 ms, the dance costs 0.51 ms a frame, eyes, face, hair and clothes 1.12 ms, and the meadow is ready after 0.34 s.
+- On a Pixel 9: vesper.vrm loads in 31.0 ms, the dance costs 0.98 ms a frame, eyes, face, hair and clothes 1.95 ms.
+- The VRM and Blockbench rows are single runs of the self-test, not medians. They are written in GML, so they cost more than the native part.
 - Loads are timed from a buffer already in memory: reading the file is not counted.
 - Images stay as compressed PNG / JPEG bytes when a model loads. `gltf_image_sprite` decodes them later, which is not counted.
 - The plain GML vertex buffers start from vertex data already decoded into GML arrays, and are built with
@@ -99,6 +121,19 @@ for (var _i = 0; _i < array_length(vbs); _i++) vertex_submit(vbs[_i], pr_triangl
 // Clean Up
 array_foreach(vbs, vertex_delete_buffer);
 gltf_destroy(model);
+```
+
+A Blockbench project, and a VRM character:
+
+```gml
+golem = gltf_blockbench_load("golem.bbmodel");              // then the same functions as above
+hero = gltf_vrm_load("hero.vrm");                           // a struct that draws itself
+
+hero.expression_set("happy", 1);                            // Step
+hero.look_at(player_x, player_y, player_z);
+hero.update(delta_time / 1000000, placement);
+
+hero.draw(placement);                                       // Draw
 ```
 
 Animated (GPU skinning; the demo's `scr_gl_render` and `sh_gl_skinned` are a complete example):
@@ -197,7 +232,10 @@ work on HTML5. Everything else is in `GMglTF_API`.
 | Nodes | `gltf_node_count`, `gltf_node_name`, `gltf_node_find`, `gltf_node_parent`, `gltf_node_child_count`, `gltf_node_child`, `gltf_node_mesh`, `gltf_node_skin`, `gltf_node_camera`, `gltf_node_light`, `gltf_node_world(model, node, 0-15)` |
 | Materials, images | `gltf_material_count`, `gltf_material_name`, `gltf_texture_count`, `gltf_texture_image`, `gltf_image_count`, `gltf_image_mime`, `gltf_image_path`, `gltf_image_size`, `gltf_image_save`, **`gltf_image_write`**, **`gltf_image_sprite(model, image)`** |
 | Skins, clips | `gltf_skin_count`, `gltf_skin_joint_count`, `gltf_skin_joint`, `gltf_animation_count`, `gltf_animation_name`, `gltf_animation_duration`, `gltf_animation_find`, `gltf_camera_count`, `gltf_light_count` |
-| Poses | `gltf_pose_create`, `gltf_pose_destroy`, `gltf_pose_reset`, `gltf_pose_apply(pose, anim, time, weight, loop)`, `gltf_pose_blend(pose, a, time_a, b, time_b, blend, loop)`, `gltf_pose_set_translation / _rotation / _scale / _weight`, `gltf_pose_get_weight`, `gltf_pose_node_world`, `gltf_pose_model`, **`gltf_pose_node_matrix(pose, node)`**, **`gltf_pose_write_skin(pose, skin, layout, buffer, [offset])`**, **`gltf_pose_write_nodes(pose, buffer, [offset])`** |
+| Poses | `gltf_pose_create`, `gltf_pose_destroy`, `gltf_pose_reset`, `gltf_pose_apply(pose, anim, time, weight, loop)`, `gltf_pose_blend(pose, a, time_a, b, time_b, blend, loop)`, `gltf_pose_set_translation / _rotation / _scale / _weight`, **`gltf_pose_set_rotations(pose, buffer, count, [offset])`** (many in one call), `gltf_pose_get_weight`, `gltf_pose_node_world`, `gltf_pose_model`, **`gltf_pose_node_matrix(pose, node)`**, **`gltf_pose_write_skin(pose, skin, layout, buffer, [offset])`**, **`gltf_pose_write_nodes(pose, buffer, [offset])`** |
+
+| Blockbench | **`gltf_blockbench_load`**, **`gltf_blockbench_load_buffer`**, **`gltf_blockbench_to_glb`**, **`gltf_blockbench_info`**, **`gltf_blockbench_last_error`** (script `GMglTF_Blockbench`): [docs/BLOCKBENCH.md](docs/BLOCKBENCH.md) |
+| VRM | **`gltf_vrm_load`**, **`gltf_vrm_load_buffer`**, **`gltf_vrm_last_error`** and the functions of the character (script `GMglTF_VRM`): [docs/VRM.md](docs/VRM.md) |
 
 `docs/extgen_docs.js` has every function with its parameters (generated from `spec.gmidl`).
 
@@ -235,6 +273,7 @@ work on HTML5. Everything else is in `GMglTF_API`.
    - `gltf_pose_write_skin(pose, skin, layout, buffer)` writes each joint's `world(joint) × inverse bind matrix`, in
      the model's space. Draw skinned meshes with the model's placement only (glTF ignores the skinned node's own
      transform). `Mat3x4` (12 floats per joint) fits 64 joints in 192 `vec4` uniforms; `Mat4` writes 16.
+   - Turning many bones yourself? Use `gltf_pose_set_rotations`: on Android each call into an extension costs about 0.05 ms, and four times that in a debuggable build.
    - `gltf_pose_node_matrix(pose, node)` attaches props to bones, like the box on the fox's head in the demo.
    - Morph weights are applied by `gltf_primitive_write(.., pose, node)`: rewrite the morphing primitives' vertex
      buffers when their weights change.
@@ -254,6 +293,7 @@ work on HTML5. Everything else is in `GMglTF_API`.
   - A box attached to the head joint.
   - Four rigs: Fox, CesiumMan, RiggedFigure, an FBX.
 - **Scene**: 12 models sized with `gl_fit` and animated together.
+- **Meadow (.bbmodel)** and **Vesper (.vrm)**: the scenes of the films. `GMGLTF_SHOW=meadow` and `GMGLTF_SHOW=vesper` save them as pictures.
 - **Self-test**: the autotest checks:
   - counts, names, durations and bounds (all four axis modes)
   - vertex layouts and their bytes
@@ -282,7 +322,7 @@ Its shaders are simple lit shaders (sun + sky / ground ambient + emissive), not 
 - Scripts:
   - `tools/windows/gl_task.ps1`: run on the Windows test PC (Igor build plus a run in the desktop session).
   - `tools/mac/gl_run_mac.sh`: run on the Mac.
-  - `tools/windows/gl_apk.ps1 -Autotest`, then `tools/mac/gl_run_emu.sh <apk>`: run on the Android emulator.
+  - `tools/windows/gl_apk.ps1 -Autotest` (with `-Speed` for true times, `-ArmOnly` to build faster), then `tools/mac/gl_run_emu.sh <apk>`: run on the Android emulator.
   - `tools/web/run_web.sh` (everything on one PC) or `tools/web/serve_run.sh` (Edge on another PC): run in a browser.
   - `tools/contact.py <folder>`: the screenshots on contact sheets.
 
@@ -347,4 +387,5 @@ on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices
 - GMglTF: free to use, also in games you sell. Your game's credits must say "Uses GMglTF by Kaguva". See [LICENSE](LICENSE).
 - Bundled: cgltf (MIT, Johannes Kuhlmann) and ufbx (MIT / public domain, Samuli Raivio). Their licence files are in
   `third_party/`.
+- Blockbench's and VRM's readers were written for GMglTF from the files and from the public specification; no code of others is in them. Every VRM character has its own licence: read `meta`.
 - Sample models: CC0 or CC BY 4.0, credited in `datafiles/models/CREDITS.txt`.

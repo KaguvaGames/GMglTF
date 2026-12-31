@@ -203,6 +203,30 @@ function gl_run_checks()
             var _nb = buffer_create(gltf_node_count(_fox) * 64, buffer_fixed, 4);
             _c.eq("pose write nodes", gltf_pose_write_nodes(_pose, _nb, 0), gltf_node_count(_fox) * 64);
             buffer_delete(_nb);
+            // many rotations in one call are the same as one by one
+            var _many = buffer_create(4 + 20 * _jc, buffer_fixed, 1), _two = gltf_pose_create(_fox), _off = 0;
+            buffer_seek(_many, buffer_seek_start, 4);
+            for (var _j = 0; _j < _jc; _j++)
+            {
+                var _jn = gltf_skin_joint(_fox, 0, _j), _q = [0.1 * _j, 0.3, -0.05 * _j, 1.5];
+                gltf_pose_set_rotation(_two, _jn, _q[0], _q[1], _q[2], _q[3]);
+                buffer_write(_many, buffer_s32, _jn);
+                for (var _i = 0; _i < 4; _i++) buffer_write(_many, buffer_f32, _q[_i]);
+            }
+            gltf_pose_reset(_pose);
+            _c.eq("pose set rotations", gltf_pose_set_rotations(_pose, _many, _jc, 4), GltfError.Ok);
+            for (var _j = 0; _j < _jc; _j++) _off = max(_off, gl_max_diff(gltf_pose_node_matrix(_pose, gltf_skin_joint(_fox, 0, _j)), gltf_pose_node_matrix(_two, gltf_skin_joint(_fox, 0, _j))));
+            _c.ok("pose set rotations: the same as one by one", _off < 0.001);
+            _c.ok("pose node matrix: the same as its 16 elements", abs(gltf_pose_node_matrix(_pose, _head)[12] - gltf_pose_node_world(_pose, _head, 12)) < 0.0001);
+            _c.eq("pose set rotations: too few bytes", gltf_pose_set_rotations(_pose, _many, _jc + 1, 4), GltfError.BufferTooSmall);
+            buffer_poke(_many, 4 + 20 * (_jc - 1), buffer_s32, 100000);
+            buffer_poke(_many, 8, buffer_f32, 0.9);
+            _c.eq("pose set rotations: a node that isn't there", gltf_pose_set_rotations(_pose, _many, _jc, 4), GltfError.OutOfRange);
+            _c.ok("pose set rotations: then nothing changed", gl_max_diff(gltf_pose_node_matrix(_pose, _head), gltf_pose_node_matrix(_two, _head)) < 0.001);
+            _c.eq("pose set rotations: a pose that isn't there", gltf_pose_set_rotations(987654, _many, 1, 4), GltfError.InvalidHandle);
+            _c.eq("pose set rotations: none", gltf_pose_set_rotations(_pose, _many, 0), GltfError.Ok);
+            buffer_delete(_many);
+            gltf_pose_destroy(_two);
             _c.eq("pose model", gltf_pose_model(_pose), _fox);
         }
 
@@ -457,6 +481,9 @@ function gl_run_checks()
         _c.eq("destroy lowers the model count", gltf_model_count(), _count - 1);
         _c.eq("destroy twice", gltf_destroy(_fox), GltfError.InvalidHandle);
     }
+    // ---- the other formats: GMglTF_Blockbench
+    gl_blockbench_checks(_c);
+    gl_vrm_checks(_c);
     return _c;
 }
 

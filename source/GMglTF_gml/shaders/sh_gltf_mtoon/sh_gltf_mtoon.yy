@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"sh_gltf_mtoon",
+  "name":"sh_gltf_mtoon",
+  "parent":{"name":"Shaders","path":"folders/Demo/Shaders.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

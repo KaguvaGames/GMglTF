@@ -380,6 +380,10 @@ static void GMInjectSelectorsIntoSubclass(Class subclass, Class base)
 {
     return __EXT_NATIVE__gltf_pose_model(pose);
 }
+- (double)__EXT_NATIVE____gltf_pose_set_rotations:(char*)__arg_buffer arg1:(double)__arg_buffer_length
+{
+    return __EXT_NATIVE____gltf_pose_set_rotations(__arg_buffer, __arg_buffer_length);
+}
 - (double)__EXT_NATIVE____gltf_pose_write_skin:(char*)__arg_buffer arg1:(double)__arg_buffer_length
 {
     return __EXT_NATIVE____gltf_pose_write_skin(__arg_buffer, __arg_buffer_length);

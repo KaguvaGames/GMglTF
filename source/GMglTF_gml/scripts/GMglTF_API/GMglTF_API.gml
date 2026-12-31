@@ -590,6 +590,41 @@ function __gltf_image_write(_model, _image, _buffer, _offset)
 
 /**
  * @param {Real} _pose
+ * @param {Id.Buffer} _buffer
+ * @param {Real} _offset
+ * @param {Real} _count
+ * @returns {Real}
+ */
+function __gltf_pose_set_rotations(_pose, _buffer, _offset, _count)
+{
+    var __available__ = __GMglTF_is_available();
+    if (!__available__) return;
+
+    var __args_buffer__ = __ext_core_get_args_buffer();
+
+    // param: _pose, type: Int32
+    if (!is_numeric(_pose)) show_error($"{_GMFUNCTION_} :: _pose expected number", true);
+    buffer_write(__args_buffer__, buffer_s32, _pose);
+
+    // param: _buffer, type: Buffer
+    if (!buffer_exists(_buffer)) show_error($"{_GMFUNCTION_} :: _buffer expected Id.Buffer", true);
+    __GMglTF_queue_buffer(buffer_get_address(_buffer), buffer_get_size(_buffer));
+
+    // param: _offset, type: Int32
+    if (!is_numeric(_offset)) show_error($"{_GMFUNCTION_} :: _offset expected number", true);
+    buffer_write(__args_buffer__, buffer_s32, _offset);
+
+    // param: _count, type: Int32
+    if (!is_numeric(_count)) show_error($"{_GMFUNCTION_} :: _count expected number", true);
+    buffer_write(__args_buffer__, buffer_s32, _count);
+
+    var __return_value__ = ____gltf_pose_set_rotations(buffer_get_address(__args_buffer__), buffer_tell(__args_buffer__));
+
+    return __return_value__;
+}
+
+/**
+ * @param {Real} _pose
  * @param {Real} _skin
  * @param {Real} _layout
  * @param {Id.Buffer} _buffer
@@ -682,4 +717,4 @@ function __GMglTF_is_available()
 // # Exports
 // #####################################################################
 
-#export GltfError, GltfAxes, GltfLoad, GltfVertex, GltfMatrixLayout, GltfLoadResult, __gltf_load_buffer, __gltf_load_async, __gltf_file_add, __gltf_primitive_write, __gltf_image_write, __gltf_pose_write_skin, __gltf_pose_write_nodes
+#export GltfError, GltfAxes, GltfLoad, GltfVertex, GltfMatrixLayout, GltfLoadResult, __gltf_load_buffer, __gltf_load_async, __gltf_file_add, __gltf_primitive_write, __gltf_image_write, __gltf_pose_set_rotations, __gltf_pose_write_skin, __gltf_pose_write_nodes

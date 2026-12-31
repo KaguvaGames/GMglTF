@@ -421,6 +421,9 @@ function gltf_pose_node_world(pose : int32, node : int32, element : int32) : rea
 function gltf_pose_model(pose : int32) : int32;
 
 [global, bind = typed_gml]
+function __gltf_pose_set_rotations(pose : int32, [type_hint = buffer] buffer, offset : int32, count : int32) : int32;
+
+[global, bind = typed_gml]
 function __gltf_pose_write_skin(pose : int32, skin : int32, layout : int32, [type_hint = buffer] buffer, offset : int32) : int32;
 
 [global, bind = typed_gml]

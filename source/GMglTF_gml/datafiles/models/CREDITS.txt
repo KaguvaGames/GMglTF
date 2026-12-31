@@ -38,3 +38,5 @@ From the ufbx test data (https://github.com/ufbx/ufbx/tree/master/data, ufbx's l
 Made for GMglTF (CC0 1.0):
   obj/crate.obj, obj/crate.mtl, obj/crate.png
   orient.glb (tools/make_orient.py: a one-sided labelled quad for checking the axis conversion and culling)
+  blockbench/*.bbmodel (tools/make_blockbench.py, tools/make_blockbench_scene.py: test cubes, a stone giant, a chick, trees and plants)
+  vrm/vesper.vrm, vrm/vesper_0.vrm, vrm/dance.vrma (tools/make_vrm.py: the girl Vesper as VRM 1.0 and 0.x, and her dance)

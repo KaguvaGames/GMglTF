@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"sh_gl_stage_sky",
+  "name":"sh_gl_stage_sky",
+  "parent":{"name":"Shaders","path":"folders/Demo/Shaders.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

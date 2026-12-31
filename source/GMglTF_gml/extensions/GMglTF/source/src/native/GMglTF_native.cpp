@@ -715,6 +715,21 @@ std::int32_t gltf_pose_model(std::int32_t pose)
     return guard<std::int32_t>(kInternal, [&] { return ops::pose_model(pose); });
 }
 
+std::int32_t __gltf_pose_set_rotations(std::int32_t pose, GMBuffer buffer, std::int32_t offset, std::int32_t count)
+{
+    return guard<std::int32_t>(kInternal, [&] {
+        if (buffer.data() == nullptr || offset < 0 || static_cast<std::uint64_t>(offset) > buffer.length())
+        {
+            api::set_error(kInvalidArgument, "bad buffer or offset");
+            return static_cast<std::int32_t>(kInvalidArgument);
+        }
+        const std::uint8_t* data = static_cast<const std::uint8_t*>(buffer.data()) + offset;
+        const std::int64_t size = static_cast<std::int64_t>(buffer.length()) - offset;
+        reading(data, std::min<std::int64_t>(size, static_cast<std::int64_t>(count) * 20));
+        return ops::pose_set_rotations(pose, data, size, count);
+    });
+}
+
 std::int32_t __gltf_pose_write_skin(std::int32_t pose, std::int32_t skin, std::int32_t layout, GMBuffer buffer, std::int32_t offset)
 {
     return guard<std::int32_t>(kInternal, [&] {

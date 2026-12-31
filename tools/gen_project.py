@@ -19,9 +19,11 @@ ROOMS = {
     "rm_gl_character": ["obj_gl_character"],
     "rm_gl_scene": ["obj_gl_scene"],
     "rm_gl_winter": ["obj_gl_winter"],
+    "rm_gl_meadow": ["obj_gl_meadow"],
+    "rm_gl_vesper": ["obj_gl_vesper"],
     "rm_gl_tests": ["obj_gl_tests"],
 }
-EXT_SCRIPTS = ["GMglTF_API", "GMglTF_Tools", "GMglTF_web"]
+EXT_SCRIPTS = ["GMglTF_API", "GMglTF_Tools", "GMglTF_web", "GMglTF_Blockbench", "GMglTF_VRM"]
 CORE_SCRIPTS = ["ExtensionCore_api", "ExtensionCore_exports"]
 
 

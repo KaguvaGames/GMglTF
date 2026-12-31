@@ -100,6 +100,7 @@ function gl_autotest_next()
         room_goto(global.gl_auto_rooms[global.gl_auto_index]);
         return;
     }
+    global.gl_autotest = false; // game_end() does not close an app on iOS: this ends once
     gl_log("done RESULT=" + global.gl_result);
     game_end();
 }

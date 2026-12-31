@@ -184,6 +184,17 @@ function gltf_pose_write_nodes(_pose, _buffer, _offset = 0)
     return __gltf_grow_used(_buffer, _offset, __gltf_pose_write_nodes(_pose, _buffer, _offset));
 }
 
+/// @func gltf_pose_set_rotations(pose, buffer, count, [offset])
+/// @desc gltf_pose_set_rotation for many nodes in one call. On Android a call into an extension costs about 0.05 ms, so
+///       for a whole skeleton this is much faster. The buffer holds count times: node (buffer_s32), x, y, z, w
+///       (buffer_f32), 20 bytes each. A node that doesn't exist: OutOfRange, and nothing changes.
+/// @returns {Real} Ok or a negative GltfError
+function gltf_pose_set_rotations(_pose, _buffer, _count, _offset = 0)
+{
+    if (!buffer_exists(_buffer)) return GltfError.InvalidArgument;
+    return __gltf_pose_set_rotations(_pose, _buffer, _offset, _count);
+}
+
 /// @func gltf_pose_node_matrix(pose, node)
 /// @desc A node's world matrix in this pose as a GameMaker matrix array (for matrix_set / matrix_multiply).
 ///       pose 0 = the model's rest pose: pass the model as the third argument.
@@ -191,6 +202,23 @@ function gltf_pose_write_nodes(_pose, _buffer, _offset = 0)
 function gltf_pose_node_matrix(_pose, _node, _model = 0)
 {
     var _m = array_create(16, 0);
+    if (_pose != 0)
+    {
+        // all nodes in one call are faster than 16 calls for one: see gltf_pose_set_rotations
+        static _all = buffer_create(64 * 64, buffer_fixed, 4);
+        var _bytes = __gltf_pose_write_nodes(_pose, _all, 0);
+        if (_bytes == GltfError.BufferTooSmall)
+        {
+            buffer_delete(_all);
+            _all = buffer_create(gltf_node_count(gltf_pose_model(_pose)) * 64, buffer_fixed, 4);
+            _bytes = __gltf_pose_write_nodes(_pose, _all, 0);
+        }
+        if (_node >= 0 && (floor(_node) + 1) * 64 <= _bytes)
+        {
+            for (var _i = 0; _i < 16; _i++) _m[_i] = buffer_peek(_all, floor(_node) * 64 + _i * 4, buffer_f32);
+            return _m;
+        }
+    }
     for (var _i = 0; _i < 16; _i++) _m[_i] = _pose != 0 ? gltf_pose_node_world(_pose, _node, _i) : gltf_node_world(_model, _node, _i);
     return _m;
 }
@@ -249,6 +277,26 @@ function __gltf_grow_used(_buffer, _offset, _written)
 {
     if (_written > 0 && _offset + _written > buffer_get_used_size(_buffer)) buffer_set_used_size(_buffer, _offset + _written);
     return _written;
+}
+
+/// @ignore
+/// Are these bytes text (UTF-8)? Names with broken letters stop an Android app that is being checked by the system.
+function __gltf_is_text(_buffer, _offset, _length)
+{
+    var _p = _offset, _end = _offset + _length;
+    while (_p < _end)
+    {
+        if (_p + 4 <= _end && (buffer_peek(_buffer, _p, buffer_u32) & 0x80808080) == 0) { _p += 4; continue; } // four plain letters
+        var _b = buffer_peek(_buffer, _p, buffer_u8), _more = _b < 0x80 ? 0 : (_b >= 0xc2 && _b < 0xe0 ? 1 : (_b >= 0xe0 && _b < 0xf0 ? 2 : (_b >= 0xf0 && _b < 0xf5 ? 3 : -1)));
+        if (_more < 0 || _p + _more >= _end) return false;
+        repeat (_more)
+        {
+            _p++;
+            if ((buffer_peek(_buffer, _p, buffer_u8) & 0xc0) != 0x80) return false;
+        }
+        _p++;
+    }
+    return true;
 }
 
 /// @ignore

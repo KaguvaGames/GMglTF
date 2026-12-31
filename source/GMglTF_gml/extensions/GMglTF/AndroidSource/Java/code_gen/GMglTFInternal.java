@@ -304,6 +304,10 @@ public class GMglTFInternal extends RunnerSocial {
     {
         return __EXT_JNI__gltf_pose_model(pose);
     }
+    public double __EXT_NATIVE____gltf_pose_set_rotations(ByteBuffer __arg_buffer, double __arg_buffer_length)
+    {
+        return __EXT_JNI____gltf_pose_set_rotations(__arg_buffer, __arg_buffer_length);
+    }
     public double __EXT_NATIVE____gltf_pose_write_skin(ByteBuffer __arg_buffer, double __arg_buffer_length)
     {
         return __EXT_JNI____gltf_pose_write_skin(__arg_buffer, __arg_buffer_length);

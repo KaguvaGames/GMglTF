@@ -570,6 +570,27 @@ GMEXPORT double __EXT_NATIVE__gltf_pose_model(double pose)
     return static_cast<double>(__result);
 }
 
+GMEXPORT double __EXT_NATIVE____gltf_pose_set_rotations(char* __arg_buffer, double __arg_buffer_length)
+{
+    gm::byteio::BufferReader __br{__arg_buffer, static_cast<size_t>(__arg_buffer_length)};
+
+    // field: pose, type: Int32
+    std::int32_t pose = gm::wire::codec::readValue<std::int32_t>(__br);
+
+    // field: buffer, type: Buffer
+    gm::wire::GMBuffer buffer = __buffer_queue.front();
+    __buffer_queue.pop();
+
+    // field: offset, type: Int32
+    std::int32_t offset = gm::wire::codec::readValue<std::int32_t>(__br);
+
+    // field: count, type: Int32
+    std::int32_t count = gm::wire::codec::readValue<std::int32_t>(__br);
+
+    auto&& __result = __gltf_pose_set_rotations(pose, buffer, offset, count);
+    return static_cast<double>(__result);
+}
+
 GMEXPORT double __EXT_NATIVE____gltf_pose_write_skin(char* __arg_buffer, double __arg_buffer_length)
 {
     gm::byteio::BufferReader __br{__arg_buffer, static_cast<size_t>(__arg_buffer_length)};
