@@ -51,13 +51,13 @@ function GlShapes() constructor
 
 function GlVesper() constructor
 {
-    film = !gltf_is_browser() && string_pos("vesper", environment_get_variable("GMGLTF_SHOW")) == 1;
-    quick = film && environment_get_variable("GMGLTF_SHOW") == "vesper_quick";
+    film = gl_film_is("vesper");
+    take = film ? string_delete(gl_film().name, 1, 7) : ""; // "moods": her face, close. "troupe": nine of her
     stage = new GlStage();
     time = 0;
     frames = 0;
     yaw = 0;
-    mouse_was = 0;
+    tapped = 0;
     old = false;
     hero = undefined;
     seed = 5;
@@ -69,6 +69,9 @@ function GlVesper() constructor
     trail = [];
     shooting = [];
     place = matrix_build_identity();
+    others = [];
+    static _spots = [[-0.85, -0.55], [0.85, -0.55], [-1.7, -1.05], [1.7, -1.05], [0, -1.15], [-0.85, -1.65], [0.85, -1.65], [-2.5, -0.35], [2.5, -0.35]];
+    for (var _i = 0; _i < array_length(_spots); _i++) array_push(others, matrix_build(_spots[_i][0], _spots[_i][1], 0, 0, 0, 0, 1, 1, 1));
 
     static chance = function() { seed = (seed * 16807) mod 2147483647; return seed / 2147483647; };
     static between = function(_a, _b) { return _a + (_b - _a) * chance(); };
@@ -87,9 +90,10 @@ function GlVesper() constructor
     // the floor: a map of the sky, painted once
     static paint = function(_lines)
     {
-        var _n = 1024, _m = _n / 2, _s = surface_create(_n, _n), _gold = _lines ? c_white : #e8bd62;
+        var _n = 1024, _m = _n / 2, _fine = stage.small ? 1 : (film ? 4 : 2), _s = surface_create(_n * _fine, _n * _fine), _gold = _lines ? c_white : #e8bd62;
         surface_set_target(_s);
         draw_clear_alpha(_lines ? c_black : #2a3158, _lines ? 0 : 1);
+        matrix_set(matrix_world, matrix_build(0, 0, 0, 0, 0, 0, _fine, _fine, 1));
         if (!_lines)
         {
             for (var _r = 0; _r < 4; _r++) for (var _i = 0; _i < 24; _i++)
@@ -137,8 +141,9 @@ function GlVesper() constructor
         }
         seed = _keep;
         draw_set_colour(c_white);
+        matrix_set(matrix_world, matrix_build_identity());
         surface_reset_target();
-        var _spr = sprite_create_from_surface(_s, 0, 0, _n, _n, false, false, 0, 0);
+        var _spr = sprite_create_from_surface(_s, 0, 0, _n * _fine, _n * _fine, false, false, 0, 0);
         surface_free(_s);
         return _spr;
     };
@@ -202,12 +207,30 @@ function GlVesper() constructor
         _s.time = time;
         var _t = min(time, 20);
         if (keyboard_check_pressed(ord("V")) && !film) { fetch(!old); if (hero == undefined) fetch(false); }
-        gltf_pose_apply(dance.pose, 0, _t, 1, true);
+        if (!film && (keyboard_check_pressed(ord("M")) || tapped == 1)) take = take == "moods" ? "" : "moods";
+        if (!film && (keyboard_check_pressed(ord("T")) || tapped == 2)) take = take == "troupe" ? "" : "troupe";
+        tapped = 0;
+        gltf_pose_apply(dance.pose, 0, take == "moods" ? 1.5 + 1.2 * dsin(time * 47) : _t, 1, true);
         hero.copy_pose(dance);
         // a small light that she looks at; at the end she looks into the camera
         var _a = _t * 74 + 20;
         lure = [dsin(_a) * lerp(0.42, 0.95, smooth(3, 6, _t)), 0.62 + dcos(_a * 0.7) * 0.25 + 0.3 * smooth(3, 6, _t), 1.02 + 0.16 * dsin(_a * 1.7)];
-        if (_t > 16.4 || (_t > 5.5 && _t < 7.5)) hero.look_at(_s.eye[0], _s.eye[1], _s.eye[2]); else hero.look_at(lure[0], lure[1], lure[2]);
+        if (take == "moods")
+        {
+            // one mood after another, and her eyes follow the light around her
+            static _moods = [["surprised", 0.3, 1.9], ["happy", 2.2, 3.8], ["angry", 4.1, 5.6], ["sad", 5.9, 7.3], ["blinkRight", 7.7, 8.9], ["aa", 7.7, 8.9], ["happy", 8.9, 10.3]];
+            var _m = time mod 10.4;
+            hero.expression_clear();
+            for (var _i = 0; _i < array_length(_moods); _i++)
+            {
+                var _v = smooth(_moods[_i][1], _moods[_i][1] + 0.22, _m) * (1 - smooth(_moods[_i][2] - 0.22, _moods[_i][2], _m));
+                if (_v > 0) hero.expression_set(_moods[_i][0], _v * (_moods[_i][0] == "aa" ? 0.4 : 1));
+            }
+            var _blink = max(0, 1 - abs(_m - 2.05) * 11, 1 - abs(_m - 3.95) * 11, 1 - abs(_m - 5.75) * 11, 1 - abs(_m - 7.45) * 11);
+            if (_blink > 0) hero.expression_set("blink", _blink);
+            lure = [dsin(time * 118) * 0.15, 0.20, 0.955 + dcos(time * 118) * 0.078];
+        }
+        if (take != "moods" && (_t > 16.4 || (_t > 5.5 && _t < 7.5)) || (take == "moods" && time mod 10.4 > 7.5)) hero.look_at(_s.eye[0], _s.eye[1], _s.eye[2]); else hero.look_at(lure[0], lure[1], lure[2]);
         hero.wind_x = 0.10 + 0.10 * dsin(time * 53);
         hero.wind_y = -0.05 + 0.06 * dsin(time * 91);
         hero.light_x = _s.sun[0]; hero.light_y = _s.sun[1]; hero.light_z = _s.sun[2];
@@ -219,13 +242,14 @@ function GlVesper() constructor
         if (_t > 4 && _t < 15 && floor(_t * 2) != floor((_t - _dt) * 2)) pulse = 1;
         // sparks from the hands while she dances, more when she spins
         var _spin = smooth(8.3, 8.8, _t) * (1 - smooth(10, 10.5, _t)) + smooth(13.2, 13.6, _t) * (1 - smooth(14.4, 14.9, _t));
-        if (_t > 4 && _t < 15.2) for (var _i = 0; _i < 2; _i++)
+        if (take != "moods" && _t > 4 && _t < 15.2) for (var _i = 0; _i < 2; _i++)
         {
             var _h = glow(_i ? "leftMiddleDistal" : "rightMiddleDistal");
+            if (take == "troupe") { var _w = floor(chance() * (array_length(others) + 1)) - 1; if (_w >= 0) { _h[0] += others[_w][12]; _h[1] += others[_w][13]; } }
             repeat (1 + round(_spin * 2)) sparks.add(_h[0] + between(-0.02, 0.02), _h[1] + between(-0.02, 0.02), _h[2] + between(-0.02, 0.02), between(-0.1, 0.1), between(-0.1, 0.1), between(-0.12, 0.08), between(0.5, 1.3), between(0.012, 0.045), choose_color(), 0.9, 0.15, 0.01);
         }
-        if (_spin > 0.3) repeat (3) { var _b = between(0, 360), _r = between(0.35, 0.6); sparks.add(dcos(_b) * _r, dsin(_b) * _r, 0.05, -dsin(_b) * 0.9, dcos(_b) * 0.9, between(0.3, 1.0), between(0.6, 1.4), between(0.015, 0.05), choose_color(), 0.9, 0.2, 0.012); }
-        repeat (2) sparks.add(lure[0] + between(-0.01, 0.01), lure[1] + between(-0.01, 0.01), lure[2], between(-0.04, 0.04), between(-0.04, 0.04), between(-0.12, 0), between(0.4, 0.9), between(0.008, 0.025), #fff0b0, 0.8, 0, 0);
+        if (_spin > 0.3 && take != "moods") repeat (3) { var _b = between(0, 360), _r = between(0.35, 0.6); sparks.add(dcos(_b) * _r, dsin(_b) * _r, 0.05, -dsin(_b) * 0.9, dcos(_b) * 0.9, between(0.3, 1.0), between(0.6, 1.4), between(0.015, 0.05), choose_color(), 0.9, 0.2, 0.012); }
+        if (take != "moods") repeat (2) sparks.add(lure[0] + between(-0.01, 0.01), lure[1] + between(-0.01, 0.01), lure[2], between(-0.04, 0.04), between(-0.04, 0.04), between(-0.12, 0), between(0.4, 0.9), between(0.008, 0.025), #fff0b0, 0.8, 0, 0);
         if (chance() < _dt * 22) motes.add(between(-3.5, 3.5), between(-3.5, 3), between(-0.4, 2), between(-0.06, 0.06), between(-0.06, 0.06), between(0.04, 0.16), between(3, 6), between(0.015, 0.045), #ffdf98, between(0.3, 0.8));
         sparks.step(_dt);
         motes.step(_dt);
@@ -233,7 +257,7 @@ function GlVesper() constructor
         for (var _i = array_length(shooting) - 1; _i >= 0; _i--) { var _q = shooting[_i]; _q.age += _dt; _q.x += _q.vx * _dt; _q.z += _q.vz * _dt; if (_q.age > 1.1) array_delete(shooting, _i, 1); }
 
         // the camera: time, turn, distance, height of the eye, of what it looks at, sideways, angle
-        static _keys = [[0, 13, 0.92, 0.96, 0.955, 0, 26], [2.9, 6, 0.98, 0.95, 0.945, 0, 26], [4.3, -14, 2.05, 0.86, 0.66, 0, 34], [8.2, 24, 2.2, 0.62, 0.66, 0, 34], [10.4, -8, 2.15, 0.42, 0.68, 0, 36], [13.0, -34, 2.1, 0.95, 0.68, 0, 34], [15.0, -8, 2.05, 0.88, 0.62, 0, 34], [16.6, 6, 1.7, 0.92, 0.76, 0, 32], [18.0, 11, 1.25, 0.95, 0.885, 0, 30], [20.6, 15, 1.12, 0.96, 0.90, 0, 30], [22, 16, 1.1, 0.96, 0.90, 0, 30]];
+        static _keys = [[0, 13, 0.92, 0.96, 0.955, 0, 26], [2.9, 6, 0.98, 0.95, 0.945, 0, 26], [4.3, -14, 2.5, 0.88, 0.60, 0, 34], [8.2, 24, 2.6, 0.62, 0.62, 0, 34], [10.4, -8, 2.5, 0.46, 0.63, 0, 36], [13.0, -34, 2.5, 0.98, 0.61, 0, 34], [15.0, -8, 2.4, 0.90, 0.60, 0, 34], [16.6, 6, 1.7, 0.92, 0.76, 0, 32], [18.0, 11, 1.25, 0.95, 0.885, 0, 30], [20.6, 15, 1.12, 0.96, 0.90, 0, 30], [22, 16, 1.1, 0.96, 0.90, 0, 30]];
         var _i = 0;
         while (_i < array_length(_keys) - 2 && time > _keys[_i + 1][0]) _i++;
         var _k0 = _keys[max(0, _i - 1)], _k1 = _keys[_i], _k2 = _keys[_i + 1], _k3 = _keys[min(array_length(_keys) - 1, _i + 2)], _u = clamp((time - _k1[0]) / (_k2[0] - _k1[0]), 0, 1), _v = array_create(7, 0);
@@ -242,11 +266,11 @@ function GlVesper() constructor
             var _long = _k2[0] - _k1[0], _m1 = _i > 0 ? (_k2[_j] - _k0[_j]) / (_k2[0] - _k0[0]) * _long : 0, _m2 = (_k3[_j] - _k1[_j]) / max(0.001, _k3[0] - _k1[0]) * _long, _u2 = _u * _u, _u3 = _u2 * _u;
             _v[_j] = (2 * _u3 - 3 * _u2 + 1) * _k1[_j] + (_u3 - 2 * _u2 + _u) * _m1 + (3 * _u2 - 2 * _u3) * _k2[_j] + (_u3 - _u2) * _m2;
         }
-        if (!film)
-        {
-            if (mouse_check_button(mb_left) && !mouse_check_button_pressed(mb_left)) yaw += (device_mouse_x_to_gui(0) - mouse_was) * 0.4;
-            mouse_was = device_mouse_x_to_gui(0);
-        }
+        if (!film) yaw += gl_drag();
+        static _near_keys = [[0, -26, 0.68, 1.00, 0.948, 0, 26], [2.6, -6, 0.62, 0.95, 0.948, 0, 26], [5.2, 22, 0.66, 0.90, 0.948, 0, 26], [7.8, 8, 0.60, 0.97, 0.948, 0, 26], [10.4, -10, 0.66, 0.98, 0.948, 0, 26]];
+        static _troupe_keys = [[0, -26, 2.5, 0.75, 0.62, 0, 42], [4.2, -24, 2.3, 0.62, 0.62, 0, 42], [7.0, 8, 2.8, 0.85, 0.58, 0, 42], [10.0, 26, 3.3, 1.45, 0.52, 0, 42], [13.0, 4, 3.2, 1.9, 0.48, 0, 44], [15.0, -12, 2.9, 1.0, 0.55, 0, 42], [20.6, 0, 2.4, 0.9, 0.62, 0, 40]];
+        if (take == "moods") _v = gl_keys(_near_keys, time mod 10.4);
+        if (take == "troupe") _v = gl_keys(_troupe_keys, time);
         _s.fov = _v[6];
         _s.target = [_v[5], 0, _v[4]];
         _s.eye = [dsin(_v[1] + yaw) * _v[2], dcos(_v[1] + yaw) * _v[2], _v[3]];
@@ -254,7 +278,7 @@ function GlVesper() constructor
         _s.focus = [0, 0, 0.6];
         _s.radius = 4.4;
         _s.lamp_at = lure;
-        _s.lamp = [0.30, 0.24, 0.12];
+        _s.lamp = take == "moods" ? [0.05, 0.04, 0.02] : [0.30, 0.24, 0.12];
     };
     static choose_color = function() { var _k = chance() * 4; return _k < 1 ? #ffe49a : (_k < 2 ? #ffc2e2 : (_k < 3 ? #b8d4ff : #fff6d8)); };
 
@@ -305,6 +329,14 @@ function GlVesper() constructor
             shader_reset();
         }
         else hero.draw(place);
+        if (take == "troupe") for (var _i = 0; _i < array_length(others); _i++) // the same character again, in other places
+        {
+            if (_s.pass == 1) { hero.draw(others[_i]); continue; }
+            _s.begin_things(true);
+            _s.look(-1);
+            hero.submit(others[_i], _s.__u("u_joints"));
+            shader_reset();
+        }
     };
 
     static late = function()
@@ -330,8 +362,8 @@ function GlVesper() constructor
         var _h = new GlDust();
         for (var _i = 0; _i < 8; _i++) _h.add(dcos(_i * 45) * 3.5, dsin(_i * 45) * 3.5, 1.06, 0, 0, 0, 1, 1.1, #ff9e48, 0.42);
         _h.add(0, -2.35, 1.55, 0, 0, 0, 1, 2.4, #ffc97a, 0.45);
-        _h.add(lure[0], lure[1], lure[2], 0, 0, 0, 1, 0.20, #ffeeb0, 0.9);
-        _h.add(lure[0], lure[1], lure[2], 0, 0, 0, 1, 0.05, c_white, 1);
+        _h.add(lure[0], lure[1], lure[2], 0, 0, 0, 1, take == "moods" ? 0.055 : 0.20, #ffeeb0, 0.9);
+        _h.add(lure[0], lure[1], lure[2], 0, 0, 0, 1, take == "moods" ? 0.014 : 0.05, c_white, 1);
         for (var _i = 0; _i < array_length(_h.parts); _i++) _h.parts[_i].age = 0.5;
         _h.draw(_s, 1);
         motes.draw(_s, 1);
@@ -354,11 +386,6 @@ function GlVesper() constructor
         _s.bloom_from = 0.72;
         _s.outside = 0.015;
         _s.render(_w, _h, method(self, things), method(self, late));
-        if (film)
-        {
-            if (quick ? frames mod 48 == 1 : frames & 1) surface_save(_s.surfaces[0], $"show/{string_replace_all(string_format(frames div 2, 4, 0), " ", "0")}.png");
-            if (time > 20.4) game_end();
-        }
     };
 
     static destroy = function()

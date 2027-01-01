@@ -17,7 +17,7 @@ if ((os_type == os_android || os_type == os_ios) && file_exists("gmgltf_run_auto
 // the speed benchmark (scr_gl_checks): GMGLTF_BENCH=1, "-bench", or index.html?bench=1
 global.gl_bench = environment_get_variable("GMGLTF_BENCH") == "1";
 for (var _i = 0; _i <= parameter_count(); _i++) if (string_pos("bench", parameter_string(_i)) > 0) global.gl_bench = true;
-global.gl_auto_rooms = [rm_gl_tests, rm_gl_viewer, rm_gl_character, rm_gl_scene, rm_gl_winter, rm_gl_meadow, rm_gl_vesper];
+global.gl_auto_rooms = [rm_gl_tests, rm_gl_viewer, rm_gl_character, rm_gl_scene, rm_gl_winter, rm_gl_meadow, rm_gl_vesper, rm_gl_herd, rm_gl_holo, rm_gl_shine];
 for (var _k = array_length(global.gl_auto_rooms) - 1; _k >= 0; _k--) if (_said == "skip=" + string_delete(room_get_name(global.gl_auto_rooms[_k]), 1, 6)) array_delete(global.gl_auto_rooms, _k, 1);
 global.gl_auto_index = -1;
 // index.html?autotest=1&from=meadow starts the autotest at that page (room rm_gl_meadow)

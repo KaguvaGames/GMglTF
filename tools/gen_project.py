@@ -21,6 +21,9 @@ ROOMS = {
     "rm_gl_winter": ["obj_gl_winter"],
     "rm_gl_meadow": ["obj_gl_meadow"],
     "rm_gl_vesper": ["obj_gl_vesper"],
+    "rm_gl_herd": ["obj_gl_herd"],
+    "rm_gl_holo": ["obj_gl_holo"],
+    "rm_gl_shine": ["obj_gl_shine"],
     "rm_gl_tests": ["obj_gl_tests"],
 }
 EXT_SCRIPTS = ["GMglTF_API", "GMglTF_Tools", "GMglTF_web", "GMglTF_Blockbench", "GMglTF_VRM"]

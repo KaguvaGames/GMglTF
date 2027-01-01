@@ -11,7 +11,7 @@ All of them fill the same model, so every format has the same API. Function name
 
 ![Five foxes run through a snowy night, under northern lights](docs/winter.jpg)
 
-The demo's page "Winter night": five foxes run, fall into a walk and stop to look around. Each is `fox.glb` with a pose of its own, and `gltf_pose_blend` mixes its clips by how fast it goes. The lanterns are `lantern.glb`; the trees, snow, sky and light are made by the demo. `GMGLTF_SHOW=1` saves the page as pictures.
+The demo's page "Winter night": five foxes run, fall into a walk and stop to look around. Each is `fox.glb` with a pose of its own, and `gltf_pose_blend` mixes its clips by how fast it goes. The lanterns are `lantern.glb`; the trees, snow, sky and light are made by the demo. `GMGLTF_SHOW=winter` saves the page as pictures.
 
 ![A stone giant with a garden on its back wakes in a meadow of blocks, and chicks run around it](docs/meadow.jpg)
 
@@ -46,16 +46,16 @@ What you get from a file:
 - Characters that mix many animations, aim or place their feet on slopes: GMOzz is made for that and reads .glb itself.
 - A few still models that never change: vertex buffers exported beforehand and loaded with buffer_load need no extension.
 
-## Status (2026-12-30)
+## Status (2027-01-01)
 
-The self-test has 565 checks and 24 pictures of the demo's pages: 148 checks for the native part, 417 for Blockbench and VRM files. HTML5 has two fewer, because a browser decodes pictures later. The native libraries are those of 2026-12-30.
+The self-test has 565 checks and 24 pictures of the demo's pages: 148 checks for the native part, 417 for Blockbench and VRM files. HTML5 has two fewer, because a browser decodes pictures later. Windows, Linux and HTML5 ran again on 2027-01-01, with the newest pages. The native libraries are those of 2026-12-30.
 
 | Platform | Built | Self-test |
 |---|---|---|
 | Windows x64 | yes (VS 2022 Build Tools) | **passes**, 565 of 565 |
 | macOS universal (arm64 + x86_64) | yes (Apple clang) | **passes** on an M1, 565 of 565 |
 | Linux x64 | yes (clang, built on Ubuntu 22.04) | **passes**, 565 of 565 (Ubuntu 24.04 virtual machine) |
-| HTML5 | yes ([WebAssembly](#html5), 200 KB gzipped) | **passes**, 563 of 563 (headless Edge, software WebGL). No Firefox, Safari or phone browser yet |
+| HTML5 | yes ([WebAssembly](#html5), 200 KB gzipped) | **passes**, 563 of 563 (headless Edge, Intel Iris Xe). No Firefox, Safari or phone browser yet |
 | Android arm64-v8a, armeabi-v7a, x86_64 | yes (NDK r27, 16 KB page aligned) | **passes**, 565 of 565 (arm64, Android 15 emulator). The armeabi-v7a and x86_64 libraries were not run |
 | iOS xcframework (arm64; simulator arm64 + x86_64) | yes | **passes**, 565 of 565 (iOS 27 simulator; the page "Winter night" was left out there, it is too slow without a graphics card) |
 | A real iPhone 13 | yes | **passes**, 565 of 565 (2026-12-31) |
@@ -293,7 +293,11 @@ work on HTML5. Everything else is in `GMglTF_API`.
   - A box attached to the head joint.
   - Four rigs: Fox, CesiumMan, RiggedFigure, an FBX.
 - **Scene**: 12 models sized with `gl_fit` and animated together.
-- **Meadow (.bbmodel)** and **Vesper (.vrm)**: the scenes of the films. `GMGLTF_SHOW=meadow` and `GMGLTF_SHOW=vesper` save them as pictures.
+- **Meadow (.bbmodel)** and **Vesper (.vrm)**: the scenes of the films. In Vesper, M shows her face with the file's expressions and T shows her ten times.
+- **A herd of foxes**: one `fox.glb`, many foxes, each with a pose of its own.
+- **Inside a fox**: its bones and triangles; a ring of light turns them into the finished fox.
+- **Materials**: four `.glb` models with all their pictures (colour, metal and roughness, bumps, own light).
+- **Films**: `GMGLTF_SHOW` with `winter`, `meadow`, `vesper`, `vesper_moods`, `vesper_troupe`, `herd`, `holo` or `shine` saves that page as pictures in the folder `gl_show`. `GMGLTF_SECONDS`, `GMGLTF_FROM` and `GMGLTF_STILLS` (such as `1,4.5`) choose which.
 - **Self-test**: the autotest checks:
   - counts, names, durations and bounds (all four axis modes)
   - vertex layouts and their bytes

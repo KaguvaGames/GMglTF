@@ -1,12 +1,11 @@
 // The page "Winter night": five foxes run through a forest, fall into a walk and stop to look around. Each fox is one GltfDrawable with a
 // pose of its own; gltf_pose_blend mixes its clips Run, Walk and Survey by how fast it goes. The lanterns are lantern.glb; trees, snow,
 // sky and light are the demo's own.
-// GMGLTF_SHOW=1 saves the page as pictures, 30 for each second, in the folder "show" of the save folder ("quick": only a few).
+// GMGLTF_SHOW=winter saves the page as pictures (scr_gl_film).
 
 function GlWinter() constructor
 {
-    show = gltf_is_browser() ? "" : environment_get_variable("GMGLTF_SHOW");
-    film = show != "";
+    film = gl_film_is("winter");
     frames = 0;
     time = 0;
     length = 19;
@@ -213,10 +212,10 @@ function GlWinter() constructor
             vertex_submit(_it.vb, pr_trianglelist, _tex);
         }
     };
-    static draw = function()
+    static draw = function(_w, _h)
     {
         if (!ready()) { draw_clear(#0a1226); return; }
-        var _w = film ? 1920 : max(window_get_width(), 1), _h = film ? 1080 : max(window_get_height(), 1), _n = array_length(foxes);
+        var _n = array_length(foxes);
         if (array_length(lamps) == 0)
         {
             // the lanterns stand beside the path, in turn left and right; their light hangs where the model's lantern is
@@ -325,9 +324,6 @@ function GlWinter() constructor
         matrix_set(matrix_world, _old[2]);
         gpu_pop_state();
         frames++;
-        if (!film) return;
-        if (frames mod (show == "quick" ? 60 : 2) == 1) surface_save(surfaces[0], $"show/{string_replace_all(string_format(frames div 2, 4, 0), " ", "0")}.png");
-        if (frames >= length * 60) game_end();
     };
     static destroy = function()
     {

@@ -76,9 +76,8 @@ function GlMeadow() constructor
 {
     var _start = get_timer();
     stage = new GlStage();
-    film = !gltf_is_browser() && string_pos("meadow", environment_get_variable("GMGLTF_SHOW")) == 1;
-    quick = film && environment_get_variable("GMGLTF_SHOW") == "meadow_quick";
-    time = film ? 0 : 0;
+    film = gl_film_is("meadow");
+    time = 0;
     frames = 0;
     yaw = 0;
     golem = new GlBlockModel("blockbench/golem.bbmodel");
@@ -426,11 +425,6 @@ function GlMeadow() constructor
         _s.radius = 15;
         _s.clouds = 0;
         _s.render(_w, _h, method(self, things), method(self, late));
-        if (film)
-        {
-            if (quick ? frames mod 60 == 1 : frames & 1) surface_save(_s.surfaces[0], $"show/{string_replace_all(string_format(frames div 2, 4, 0), " ", "0")}.png");
-            if (time > 24) game_end();
-        }
     };
 
     static destroy = function()
